@@ -51,7 +51,7 @@ html.locked #gate{display:grid;place-items:center;min-height:100vh;background:va
 #gate .pad button.k2{background:rgba(255,255,255,.22);color:#fff;font-size:18px}
 @media (max-width:300px){#gate .pad{gap:5px}#gate .pad button{min-height:38px;font-size:18px;border-radius:10px}#gate .dots{margin:6px 0 8px;gap:10px}#gate .dots i{width:12px;height:12px}#gate .pinbox h1{font-size:16px}#gate button.alt{font-size:13px;min-height:36px}#gate .whint{display:block;font-size:13px;margin:-14px 0 10px;opacity:.95}#gate input{min-height:56px;font-size:17px}}
 </style>
-<script>try{if(localStorage.getItem('trip-lang')==='ja')document.documentElement.lang='ja'}catch(e){}
+<script>try{if(location.hash==='#ja'||(location.hash!=='#en'&&localStorage.getItem('trip-lang')==='ja'))document.documentElement.lang='ja'}catch(e){}
 try{var p=localStorage.getItem('trip-pal');if(p)document.documentElement.dataset.pal=p}catch(e){}
 try{if(localStorage.getItem('trip-ok')!=='1')document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
 </head>
@@ -393,6 +393,8 @@ const hotelsJa=[
  ['12月28日〜29日・1泊','浅草東武ホテル','最後の夜は同じ東京のホテルに戻ります。']
 ];
 let lang='en';try{if(localStorage.getItem('trip-lang')==='ja')lang='ja'}catch(_){}
+/* a link ending in #ja (used by the QR code) opens in Japanese, #en in English */
+if(location.hash==='#ja'||location.hash==='#en'){lang=location.hash.slice(1);try{lang==='ja'?localStorage.setItem('trip-lang','ja'):localStorage.removeItem('trip-lang')}catch(_){}}
 const L=(en,ja)=>lang==='ja'?ja:en;
 const col=c=>c===T?'var(--tok)':'var(--kyo)';
 const barEl=document.getElementById('bar');
@@ -418,7 +420,10 @@ const words=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').r
 const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
 const srt=s=>[...s].sort().join('');
 const near=(w,x)=>w===x||(x.length>=5&&w.length>=4&&(lev(w,x)<=1||(w.length===x.length&&srt(w)===srt(x)&&lev(w,x)<=2)));
-const ok=s=>{const w=words(s);if(!w.length)return false;
+/* the family PIN also works in the name box: 3495, ３４９５ (full-width) or 三四九五 */
+const kan={'〇':'0','零':'0','一':'1','二':'2','三':'3','四':'4','五':'5','六':'6','七':'7','八':'8','九':'9'};
+const isPin=s=>s.normalize('NFKC').replace(/[〇零一二三四五六七八九]/g,c=>kan[c]).replace(/\D/g,'')==='3495';
+const ok=s=>{if(isPin(s))return true;const w=words(s);if(!w.length)return false;
  if(w.some(x=>[...last].some(l=>near(x,l))))return true;
  return full.some(f=>f.slice(0,-1).some(fn=>w.some(x=>near(x,fn))))};
 const strip=document.querySelector('.strip');
