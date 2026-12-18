@@ -413,7 +413,7 @@ const drawContent=()=>{
 };
 drawContent();
 
-const people=['molly sprouse','lina gillies','tippy florence peirce','adam peirce','april peirce','dana peirce','jon watling','gillian penn','james penn','joe howard','bobbie howard','ky tran','eddy dang','saiphon simonca','linda peri','brett peirce','nora peirce','jacob peirce'];
+const people=['molly sprouse','lina gillies','tippy florence peirce','adam peirce','april peirce','dana peirce','jon watling','gillian penn','james penn','joe howard','bobbie howard','ky tran','eddy dang','saiphon simonca','linda peri','brett peirce','nora peirce','jacob peirce','sonny condon','teresa condon'];
 const last=new Set(people.map(p=>p.split(' ').pop()));
 const full=people.map(p=>p.split(' '));
 const words=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,' ').trim().split(' ').filter(Boolean);
