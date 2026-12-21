@@ -95,6 +95,7 @@ try{if(localStorage.getItem('trip-ok')!=='1')document.documentElement.classList.
  <h1 data-ja="ブレットとアダムの日本旅行">Brett and Adam in Japan</h1>
  <a href="#flights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><span data-ja="フライト">Flights</span></a>
  <a href="#schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-ja="旅程">Trip details</span></a>
+ <a href="#time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-ja="向こうの時刻">Time there</span></a>
  <button type="button" class="lang" data-lang-btn>日本語</button>
 </nav>
 <a href="#wmenu" class="wtop" id="wtop" data-ja="メニュー">Menu</a>
@@ -128,7 +129,7 @@ try{if(localStorage.getItem('trip-ok')!=='1')document.documentElement.classList.
 </style>
 <nav class="strip" aria-label="Jump to a section">
  <div class="wrap">
-  <div class="bar scroll" id="bar"><a href="#flights" class="inf"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span data-ja="フライトと情報">Flights &amp; info</span></a></div>
+  <div class="bar scroll" id="bar"><a href="#flights" class="inf"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span data-ja="フライトと情報">Flights &amp; info</span></a><a href="#time" class="inf"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 4 6.5 4 10s-1 7-4 10c-3-3-4-6.5-4-10s1-7 4-10z"/></svg></span><span data-ja="向こうの時刻">Time there</span></a></div>
   <button type="button" class="lang" data-lang-btn>日本語</button>
   <div class="pal-wrap">
    <button class="pal-btn" id="palBtn" aria-label="Page colors" data-ja-label="ページの色" aria-expanded="false" aria-controls="pal"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2a5.6 5.6 0 0 0 5.4-5.5C22 6 17.5 2 12 2z"/></svg></button>
@@ -158,6 +159,7 @@ try{if(localStorage.getItem('trip-ok')!=='1')document.documentElement.classList.
     <div><b data-ja="5泊">5 nights</b><span data-ja="東京(浅草)">Tokyo (Asakusa)</span></div>
     <div><b data-ja="3泊">3 nights</b><span data-ja="京都">Kyoto</span></div>
    </div>
+   <a href="#time" class="tbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><span data-ja="向こうは今、何時?">What time is it there?</span><small id="heroTime"></small></span></a>
   </div>
   <svg class="map" viewBox="0 0 520 330" role="img" aria-label="Route map: Tokyo to Kyoto by Shinkansen and back" data-ja-label="ルート地図:東京と京都を新幹線で往復">
    <path d="M30 300 C90 250 120 210 170 205 S260 180 300 150 S390 120 430 70 L470 40" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="44" stroke-linecap="round"/>
@@ -227,6 +229,71 @@ try{if(localStorage.getItem('trip-ok')!=='1')document.documentElement.classList.
   <div><h3 data-ja="ふだんの問い合わせ">Everyday questions</h3><p data-ja="WhatsApp <strong>+81 80-8125-3069</strong>(最速)、電話 <strong>+81 90-5067-7065</strong>。日本時間9:00〜21:00、毎日対応。旅行プランナー:Eleanor(kimkim)。">WhatsApp <strong>+81 80-8125-3069</strong> (fastest), phone <strong>+81 90-5067-7065</strong>. 9:00–21:00 Japan time, every day. Trip planner: Eleanor, kimkim.</p></div>
   <div><h3 data-ja="家族用PIN">Family PIN</h3><p data-ja="名前の代わりにPIN <strong>3495</strong> でもこのページを開けます。腕時計で便利です。家族以外には教えないでください。">Anyone can open this page with PIN <strong>3495</strong> instead of a name. Handy on a watch. Share it with family only.</p></div>
   <div><h3 data-ja="時差">Time difference</h3><p data-ja="12月の日本は米国東部時間より<strong>14時間進んでいます</strong>。東京の正午は、ニューヨークでは前日の夜10時です。">Japan is <strong>14 hours ahead</strong> of US Eastern time in December. Noon in Tokyo is 10 pm the night before in New York.</p></div>
+ </div>
+</section>
+
+<style>
+.tz{background:var(--red);color:#fff}
+.tz .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head globe" "clocks globe" "bands globe";grid-template-rows:auto auto 1fr;gap:22px 44px;padding-block:36px}
+.tz-head{grid-area:head;align-self:end}
+.tz h2{font-size:clamp(28px,4vw,40px)}
+.tz-head p{margin:8px 0 0;font-size:17px;min-height:3.1em}
+.tz-clocks{grid-area:clocks;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;align-items:center}
+.tz-c .lab{font-size:14px;opacity:.9}
+.tz-c select{appearance:none;-webkit-appearance:none;width:100%;min-height:44px;border:0;border-bottom:2px solid rgba(255,255,255,.55);border-radius:0;color:#fff;font:inherit;font-weight:700;font-size:17px;padding:0 22px 0 0;cursor:pointer;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") no-repeat right 2px center/14px}
+.tz-c select option{color:#1d1a1b;background:#fff}
+.tz-c .time{font-size:clamp(32px,4.4vw,50px);font-weight:900;line-height:1.1;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tz-c .time small{font-size:.45em;margin-left:.2em}
+.tz-c .date{font-size:15px}
+.tz-c .sky{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;margin-top:4px}
+.tz svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tz-swap{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:none;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.tz-globe{grid-area:globe;align-self:center;text-align:center}
+.tz canvas{display:block;width:100%;max-width:540px;aspect-ratio:1;margin:0 auto;touch-action:pan-y;cursor:grab}
+.tz-view{display:inline-flex;max-width:100%;border:2px solid rgba(255,255,255,.6);border-radius:99px;overflow:hidden}
+.tz-view button{min-height:44px;padding:0 16px;border:0;background:none;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tz-view button[aria-pressed=true]{background:#fff;color:#1d1a1b}
+.tz-hint{margin:8px 0 0;font-size:14px;opacity:.9}
+.tz-bands{grid-area:bands}
+.tz-when{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tz-when b{flex:1;font-size:17px}
+.tz-when button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid rgba(255,255,255,.6);background:none;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tz-when button svg{width:16px;height:16px;fill:currentColor}
+.tz-when button[disabled]{opacity:.45;cursor:default}
+.tz-track{position:relative;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-bottom:22px}
+.tz-track .bl{font-size:14px;margin:0 0 3px;padding-left:8px}
+.tz-track .bd{position:relative;height:34px;border-radius:7px;overflow:hidden;margin-bottom:8px;border:1.5px solid rgba(255,255,255,.75)}
+.tz-track .bd span{position:absolute;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.tz-track .bd span.n{color:#1d1a1b}
+.tz-track .bd svg{width:15px;height:15px}
+.tz-cur{position:absolute;top:20px;bottom:10px;width:4px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #1d1a1b;pointer-events:none}
+.tz-cur::after{content:"";position:absolute;left:50%;bottom:-12px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #1d1a1b}
+.tz-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.tz-track:has(input:focus-visible){outline:3px solid #fff;outline-offset:6px;border-radius:6px}
+.tz button:focus-visible,.tz select:focus-visible,.tz canvas:focus-visible,.tbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tbtn{display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:10px 18px;min-height:52px;border-radius:12px;background:#fff;color:#1d1a1b;text-decoration:none;font-weight:700;line-height:1.25}
+.tbtn svg{width:26px;height:26px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn small{display:block;font-size:14px;font-weight:500}
+@media(max-width:760px){.tz .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "clocks" "globe" "bands";grid-template-rows:none;gap:18px;padding-block:30px}.tz-globe{margin-inline:-8px}.tz-clocks{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.tz-swap{position:absolute;bottom:0;right:calc(50% + 9px);width:44px}}
+@media(max-width:300px){.tbtn,.tz-hint,.tz-view,.tz-head p{display:none}.tz .wrap{padding-block:14px;gap:10px}.tz h2{font-size:19px}.tz-clocks{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.tz-swap{display:none}.tz-c .lab{display:none}.tz-c select{font-size:13px;min-height:36px;padding-right:14px;background-size:10px}.tz-c .time{font-size:20px;margin-top:4px}.tz-c .date,.tz-c .sky{font-size:12px}.tz-c .sky svg{width:14px;height:14px}.tz-when b{font-size:13px}.tz-when button[disabled]{display:none}.tz-when button{min-height:36px;padding:0 10px;font-size:12px}.tz-track .bl{font-size:12px}}
+</style>
+<section class="tz" id="time">
+ <div class="wrap">
+  <div class="tz-head"><h2 data-ja="向こうは今、何時?">What time is it there?</h2><p id="tzSay"></p></div>
+  <div class="tz-clocks">
+   <div class="tz-c"><div class="lab" data-ja="こちら">Here</div><select id="tzA" aria-label="Here: choose a city" data-ja-label="こちらの都市を選ぶ"></select><div class="time"></div><div class="date"></div><div class="sky"></div></div>
+   <button type="button" class="tz-swap" id="tzSwap" aria-label="Swap here and there" data-ja-label="こちらと向こうを入れ替える"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h18M17 12l4 4-4 4M21 16H3"/></svg></button>
+   <div class="tz-c"><div class="lab" data-ja="向こう">There</div><select id="tzB" aria-label="There: choose a city" data-ja-label="向こうの都市を選ぶ"></select><div class="time"></div><div class="date"></div><div class="sky"></div></div>
+  </div>
+  <div class="tz-globe">
+   <canvas id="tzGlobe" role="img" aria-label="Globe showing which side of the Earth is in daylight" data-ja-label="地球のどちら側が昼かを示す地球儀"></canvas>
+   <div class="tz-view" id="tzView" role="group" aria-label="Turn the globe to" data-ja-label="地球儀の向き"><button type="button" data-v="a"></button><button type="button" data-v="ab" data-ja="両方">Both</button><button type="button" data-v="b"></button></div>
+   <p class="tz-hint" data-ja="ドラッグで回転、都市をタップで比較">Drag to spin it. Tap a city to compare.</p>
+  </div>
+  <div class="tz-bands">
+   <div class="tz-when"><b id="tzWhen"></b><button type="button" id="tzNow" data-ja="今に戻る">Now</button><button type="button" id="tzPlay"></button></div>
+   <div class="tz-track" id="tzTrack"><div class="bl"></div><div class="bd"></div><div class="bl"></div><div class="bd"></div><div class="tz-cur"></div><input type="range" id="tzR" min="0" max="1440" step="10" value="0" aria-label="Look ahead up to 24 hours" data-ja-label="24時間先まで見る"></div>
+  </div>
  </div>
 </section>
 
@@ -452,8 +519,8 @@ barEl.addEventListener('click',e=>{
  try{history.replaceState(null,'','#'+id)}catch(_){}
 });
 for(const x of ['wheel','touchstart','keydown'])addEventListener(x,()=>cancelAnimationFrame(anim),{passive:true});
-const flEl=document.getElementById('flights');
-const track=()=>{const line=strip.offsetHeight+80;let cur=flEl.getBoundingClientRect().top<=line?'flights':null;for(const d of dayEls)if(d.getBoundingClientRect().top<=line)cur=d.id;setOn(cur||'')};
+const flEl=document.getElementById('flights'),tmEl=document.getElementById('time');
+const track=()=>{const line=strip.offsetHeight+80;let cur=flEl.getBoundingClientRect().top<=line?'flights':null;if(tmEl.getBoundingClientRect().top<=line)cur='time';for(const d of dayEls)if(d.getBoundingClientRect().top<=line)cur=d.id;setOn(cur||'')};
 
 /* today in Japan */
 const jp=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).reduce((o,p)=>(o[p.type]=p.value,o),{});
@@ -488,7 +555,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.pal-wrap'))openPal(
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openPal(false)});
 addEventListener('scroll',()=>requestAnimationFrame(track),{passive:true});
 track();
-if(location.hash&&/^#day-\d$/.test(location.hash)){const el=document.querySelector(location.hash);if(el)setTimeout(()=>goTo(el),50)}
+if(location.hash&&/^#(day-\d|time)$/.test(location.hash)){const el=document.querySelector(location.hash);if(el)setTimeout(()=>goTo(el),50)}
 
 const gf=document.getElementById('gf'),gn=document.getElementById('gname'),ge=document.getElementById('gerr');
 const enter=()=>{try{localStorage.setItem('trip-ok','1')}catch(_){}document.documentElement.classList.remove('locked');window.scrollTo(0,0)};
@@ -530,6 +597,178 @@ document.querySelectorAll('[data-lang-btn]').forEach(b=>b.addEventListener('clic
  lang=lang==='ja'?'en':'ja';try{lang==='ja'?localStorage.setItem('trip-lang','ja'):localStorage.removeItem('trip-lang')}catch(_){}
  const keep=scrollY;drawContent();drawToday();drawPal();applyLang();lastOn='';track();scrollTo(0,keep)}));
 applyLang();gn.addEventListener('change',()=>{if(ok(gn.value))enter();else if(gn.value.trim())ge.textContent=L("Sorry, that name isn't on the list. Try saying or typing your full name.","そのお名前はリストにありません。フルネームをローマ字で入力してください。")});
+
+/* what time is it there: two clocks, a globe with day and night, and a 24-hour look ahead.
+   Coastlines: Natural Earth (public domain), simplified; tenths of a degree, delta-coded. */
+const tzStart=()=>{
+const LAND='-596-800-6-10-55,5-6,2,44-1,13,8;-1592-795-19-1-26,10,25,2;-452-780,19-20-72-10-37,4,55,26;-990-719,22-1,6-5-32,1-29,5;-685-710-3-12-23-3-39,4,11,8,18,1,4,17,14,6;-1800-847,9,6,47-4,44,6,119-15,29,3,67-5,54,6,2,4-107,9,7,17-39,9,62-2,42,10-31,9-58,3-31,22,71-5,52,9,12,13,6-3,91,12,155-2,58,8,16-10,10,3,37-8,70-1-31,27,74-10,62,3,9,7,40-9,37-4,12,8,41-9,73,10,18,10-14,23,12,28,43,23,52,13,2-6-44-9-1-14-34-14,37-31,10-30-36-16-62-13-66-1,35-12-42-5,13-15,169-25,15-8,84,15,70-4,20,7,122,11-11,10-59-2-2,12,69,16,89,10,43,12-4,10,58,22,29-4,5,8,26-6,36,3,5-4,79,17,31-9,26,8,17-4,42,5,33-8,45,2,49,8,19,12,47-13,159,40,19-2,50-20,27,6,48-5,8-13-19-11,13-4-12-12,20-4,40,24,37,4,52,23,40,1,12,9,17-9,61-3,39,2,31,16,34-13,40,2,34,8,20-8,42-6,34,8,56-3,60,6,3,9,24-17,80,1,33-15,37-5,18,3,73-20,89-8-12-23-32-7-25-18,11-20,23-6-52-4-20-17,96-29,89-7;1454-408,29-1-4-23-3,3-7-7-9,1-13,23,0,5;1730-409,12-4-15-21,4-5-16-3-9-17-22-7-17,4,3,11,35,21,23,25;1746-362,7-10,1,7,14-14,17,2-5-15-8,1-12-22-9-1-2,15-11,4,8,7,1,14-21,29,17-8;1671-222-4-2-12,7-15,16;-1800-166,3594-2-7-2-1,4,8,2-3592,4;501-136,3-21-7,0,1-12-27-80-17-7-14,6-6,37,10,12-4,27,4,12,19,4,14,12,2,9,4-1,9,18;1436-138,3-7,7,3,8-8,10-40,24-14,9-19,10-1,2-11,22-26,5-20-7-35-35-62-11,0-20-12-14,6,1,5-14-9-30,8-10,19-15,5,1,12-14-9,10,24-18-20-8,4-9,19-30,11-52-7-19-8-5-9-38-1-19-11-14,1-16,8,8,20-12,37-13,24,5-4-4,9,8-7-8,19,7,26,1-7,25,18,42,10,13,15,8,18,4-9,5,2-4,5,3,5,5-2,14,21,14,4,13-11,12-1-2,6,12,19,20,4,0,5-8,3,6,2,29-11,12,3,5-5-10-9-5-17,47-27,11,13,4,40,8,17;1244-101-9-1,5,9,19,9,14,0;1086-68,19-1,3,4,49-19-11-4-40,7-52,12,7,10,12-1;1520-55-18-8-19,6,15,2,2,5,2-5,6,0,8,7-1,6,6,1;1341-12,3-16,11-6,8,11,20,6,63-22,14-16,16-6,3-5-9-1,2-7,35-32-28,5-19,20-13,5-14-6,1-8-8-3-16,2-19,10-15-3,11,11-8,19-42,19-7-6-10,13,17,6-15,0-17,13,19,5;1252,14-15-12-35,0-2-7,9-9,24,8,0-5-18-8,17-34-6-3-4,3,5,8-12-1-6,10,1,10-7-3,1-26-10,1,1,19-7,7,12,34,9,7,20-4;1287,11-1-8-5,1-1-7,4-5-7,5-3,13,5,12;1058-59-11,0-21,17-33,44-7,16-33,37,22-3,31-31,11,0,21-20-4-8,10-4,5-12,12-8;1179,18,11-9-12-1-3-16-9-7-5-25-1,3-11-4-16,10-12-4-4,5-15,1-1,13-11,20,7,16,7-3,8,2,2,8,16,4,37,38,25-15-19-22,7-9;1264,84,1-12-3-9-4,10-4-5,0-12-12,6,0,12-6,4-8-3-7-6-2,3,4,8,12,7,3-5,17,8-1,8,8-5;812,62-9-2-4,8,2,30,7-5,10-18;1255,122,3-12-8,3,3-9-5-3-3,8-2,6,6-1,0,4-6,8;1213,185,9,0,3-14-8-12,0-16,23-5,1-13-8,5-4,6-2-4-7,6-14,1,4,6-9,5-2,14,4-4,4,25;-726,199,26-3,17-10-4-4-23,1-4-7-10,6-21,1,22,4-11,9;1103,187-8-5-8,3-1,9,16,7,8-4;-797,228,55-25-36-4,7,5-22,12-29,8,4,2-32-7,27,13;1212,228-5-8-6,16,6,9,8,8,5-3;-68,523-18-6-14,1,8,11-5,10,21,12,19-5;-30,586-11-10,21,1-11-17,10-1,26-30,12-2-3-14-9-5-63-6,24,12-19,6,11,3-4,12,15-1,2,6-19,8-2,10-6-5-6,15,12,18;-852,657,51-20-24,0-6,4-24-10-4,5-13-1;-145,665,9-14-51-16-41,5,10,4-22,5,18,2-21,5,6,7,16,1,15-7,15,6,13-3;-1800,690,51-18,6-9-3,8,27-2,20-9-26-6-5-11-32,11-22,0-3,7-12-2-1-9,3600,0-26-4,18-23-18,2-37-8-34-18-14,7-26-8-5,4-23-3-15-17,12-6-1-14-10-1-4-8,4-4-17-6-4-11-15-2-3-11-14-9-14,44,5,14,9,10,16,3,53,30,8,15-12-1-32-20-8,13-26-4-25-16,8-7-37-3,0,7-15,2-13-5-63-2-71-43,16-1,15-8,17,4,14-11-12-47-52-50-14-6-12,5-23-14-3-10-22-11-1-6,21-24-4-17-26-7-4,23,8,2-7,8-15,4,6,15-10,3-32-10,11,15-6,5-41-22,22-15,11,7,16-4,1-6-14-2-19-18,10-5,17-27,0-8-6-2,8-9-4-16-6-1-24-36-28-17-51-14-4-11-5,0,0,11-14,3-26-19-2-7,32-38,3-36-40-31-1,13-16,7-9,16-18,4,2,8-9,0-9-42,7,0,6-18,25-19,12-42-7-1-21,16-13,37-16,19-2-6,5,36-16,55-18-12-12,3,1,22-29,46-9,0-2-10-13,3-20-6-5-13-14-7-29-29-19-7-4-55-6-1-4-8,3-3-9-3-8-9-9,9-31,71-9,54-21-5-13,12,4,4-3,3-19,11-10,15-49-3-41,6-9,14-18-6-12,3-20,11-14,22-12,2-9-3,8-23,14-10,6-19,2,12,6-2,2-18,22,1,24,23,4-22,19-6,11-13-13-19-7-2-1-13-24-13,0-4-29-8-2-8-35-16-31-7-6-6-15-1-9,26,1,16-36,45-6,24-10,6-24,38-5,0,3,14-10-19-15,23,33-60-2-8,14-11,6-34,9-6,9-21,40-35-6-7,19-13,65,16-1-14-15-38-18-26-74-68-11-21-4-18,6-3-2-17,13-23,0-46-10-13-21-9-26-22,8-23-1-20-29-16,3-5-4-21-24-28-19-17-24-11-32,0-30-9-12,7-2,24-30,46-9,50-25,40-2,14,9,32,11,15,1,13-8,15,3,6-13,36-31,39,10,42-13,17-14-3-12-2-16,20-16,0-47-16-26,5-34-8-44,29-24,36-18,13-1,14-9,11,11,14,4,20-9,38,26,44,48,36-2,13,5,14,24,15,10,17,37-6,37,14,48,5,14-2,18,5,7-2,0-5,8,4-7-33,49-15,5-9,34-11,10,7,0,12,14,6,74-19,21,7,10-7,2,4,16-3,8,5,14,31,2,21-15,1-7-6-15-1-8,5-20-5-21,6-13,15,5,8-6,5,11,9,15,1,4,7,19-1,24,9,17,0,31-11,33,6-1,11-48,26,15,10-5,4,14,7-41-10,0-6,15-2-2-4-24-7-4,6-10,3,8,8-26,5-11-16-8-1-11-23,11-15-12-1-12-8-3,6-12,1-12-2,7-6-5-1-13,3,14-26-9,2,1-15-7,0-31,39,1,14-35,18-11,16-9-3-1,8-8,1-8-3,3-13,25-21,8,0,0-5,26-13-2-4-14,6-4-6,7-4-1-5-10-9-4-1,4,11-7,10-33,17-16,12-3,10-13,5-24-13-34,0-1-12-22-9-11-17,4-6-22-20-23,0-10-8-11,10-24,0,1,14-7,4,7,21-6,22,14,7,61-3,5,6,2,20-18,16-15,4-1,7,30-1-3,12,9-5,23,8,3,8,22,7,9,15,34,4,7,5-3,31,21,6,3-12-13-10,13-15,16,5,16-7,35,11,21-5,16,8,3,22,9,4,16-8,3,14-11,8,47,3,11,5-10,5-52-7-16,9,2,25,39,19-15,9-17-3-8-13-36-17-7-14,17-12-20-14-9-26-12,1-6-8-12,0-25,41-20-12-13-2-14,5-7,34,55,25,43,33,44,20,38,4,15,8,37,2,31-7-13-3,11-6,10,3,44-8,46-16,0-7-27-8-52,6,16-7,1-15,21-5,2,12,24-6,8,3-6,7,23,10,19-4-5,25,28-4,0-15,74,22-2-7,53,7,11-6,7,16,79-18,7,5-23,9-2,15,25,18,34,0-8-14,19-30-24-21,11-1,27,16-20,36,16,14,17-16-5,7,17,4,39-6-10,19,63,3,4,12,60,9,76,4,36,13,28-12,39,2,30-9-47-16,36-2,5-7,21,5,76-8,1,7,37-1,43-28,10,10,16-4,60,1-8,9,14,4,90-6,35-14,60,1,19-15,69,2,18-9,12,3-3,11,81-7;-956,691-28-1-14,4,9,3,7,4;-1800,715,3600-7-11,0;-905,695,0-10,13,8,19-21,18,27,29-2,13-5-1-21-19-7-25,2-15-18-34-12-35-27-5-20,15-1,9-17,14,2,59-20,27-2,2-18,22-21,13,14-12,21,33,18-20,23,12,11-8,24,43,1,24-13,18,0,3-21,16-8,31,21,32-33-4-7,45-17,15-13,1-12-43-19-64,0-47-34,24,15,36,9,9-5-9-6,6-19,13-5,17,2,10,11,7-11-56-24-7,1-1,9,18,8-27-2,1-3-31-11-7-14,8-7-40-8-9-19-6,6,4-11-8-12-5,19,1-10-7,1,7-3,6-23-56-42,12-45-3-17-8,0-5,7-12,20,0,12-12,10-10-5-13,8-28-1-4-1,4-9-10-2-36,6-28-14-8-9,3-15-8-35,20-36,15-7,30,8,6,4,5,17,32,5,3-7-10-25-5,2-1-20-5-6,39,1,16-7-4-42,16-21,13-1,13,7,28-10,11,8,8,17,15,1,16,12,7-3-8-7,2-23,7,8-4,11,12,4,3,8,17-16,20,0,13-5,6,5,24,1-8-3,3-5,16-5,1-8,16-6,6-12,14-8,31-2,27-16,8-23,5-2,1-7-8-8,21-4,0-10,8,6,29-10,3-11,12,3,34-5,28-19,20-7,5-18-4-17-36-41-6-48-16-40-11-11-26-4-30-15-9-10-4-28-49-57-11-6-13,1-22,10-1-5,13-9,4-16-9-13-15-5-31-1,2-19-6-3-24-1,1-10,12,1,3-6-17-9-4-15-17-6-3-7,20-9-35-35,9-17-26-5-6-10-35,16-7,36,15,18-15,3,9,8,3,17,12-4,5,21-7,3-3-13-6,2,11,39-4,21,22,48-1,35,6,13,7,78-2,15-11,9-45,28-38,74-15,11,4,4-5,10,16,20-2,5-4-5-6,5,1,11,8,19,12,6,5,12,13,12-11,45-14,6-9-8,5-6-9-3-2,6-24,6-15,17-1-5-6,3,0,12-20,18,2,4-37,6-35,23-19-5-69,26-20,16,2,15-7,14-33,28,0,8-13,15-16,11-9,22-17,6,1-16,31-35,9-24,13-9-6-6-22,19-1,13-28,17,9,9-13,10-18,34-12,10-21,6-31,44-7,13,5,52-8,27,16-2,5-9-2,19-46,18-4,15-13,5-50,53-25,1-33,13-72,14-11-2,2-7-37-8,11,21-34-19,7-5-9-8-42-21-64-16,61,26,17,19-21-5-13,7-16-4,1,9-19,2-23,17,15,16,38,7-7,6,7,4-42-4-31,13,36,9,7-5,21,0-51,23,49,19,53,11,23-7,107-5,71-13,67,13,7-4,10,7,23-10,14,7,1-8,28,4,63-9,13-5-14-5,18-2,36,3,10-6,11,5-10,4,27,5,46-12,31,2,7,8,16-4,0-9,19,18-23,10,13,18,37-17-9-5;-1142,731-5-4,23,3,13-5,12,5,17-13-2,14,19,0,20-21,35-10-17-5,3-7-47,3-62-6-28,7-12,8,49,4-55,1-5,4,23,4-33,3,15,11;-763,731-35-3-6,10;-866,732,8-7,35,13,15-17,30,7,37-15,19,3,43-15,9-9-18-5,69-18-20-19-28,14-13-1,33-29-3-7-38,10,26-18-48,10-38,18-29-5-9,4,7,7,39,2,13,18-63,29-23-5-74,7-15,18,18,13,26,3;-1004,738,30,0-7-8,16-4-19-13-41,12,21,2-11,7;-932,728-22-7-1,18,50,0;-1205,714-26-5-28,10,20,18-10,6,34,1,39-2,21-7-37-10;-936,750-20-3-7,7,14,2;1451,756-8-8-53-2-20,7,18,8;-985,767,3-17-27,1,0,5-16,0-1,7;-1082,762,23-2-4-10-74-6,19,8-45-2-14,2,23,13,63-10-5,13;575,707-38,1-22,12,41,31,56,12,70,6,7-4-104-22-31-19;-947,771,31-3,24-12,81,1,6-10-76-3-43,4-15,15-32,5;-1162,776-9-11-44-6-14,2,17,8;-1102,777-19-3-6,7;247,779-22-5-17,9,21,2;-958,781-23,0-5,8;-1001,783,4-4-55,5,10,3-13,6;1051,783-57-4,27,14;183,797,32-7-25-4-19-18-39,12-28,17,66,4;254,804,20-3-15-6-74,4-11,4,31,3;511,805-35-5-5,6-23,0,52,3;999,789-49,1-38,13,47,10,43-15;-870,797,12-4-50-11-32,6,9,6-30,3,14,15,23,1;-685,831,66-7-58-9,22,0-57-17-57-5,15-8-44-13,19-4-27-6-89,3,12,14,33-4-30,9,29,9-18,10,51,2-58,0-40,14,61,8,23-4,39,8;-271,835,63-8-106-7,85,1-3-9,74,7,36-6-78-11,23-1-20-13,12-18-32-4,19-5,4-18-22-1,8-7-28-2,13-11-25,1,30-16-17-2-20,9-9-12,41-1-54-16-41-4-24-14-56-12-30-28-6-26-14-1-15,9-20,0-9,5-45,47-3,11,31,27-26-6-13,10,4,5,30-2-44,11,11,9-39,29-27,6-72,0-29,9,46,4-42,2-22,8,75,10-23,7,77,19,73-1,26,5,59-7-23,9,34,6;1438,441,9-2,7,4-3-6,2-4,5,1-9-4-9-1-8-9-13,6-9-3-5,3-2-3,8-5-4,0-6-4,0,5-3,5,6,6,0,3,7-1,3,1,4,12-1,9,2,1;1312,336,5,0-2-3,4,0,1-4-3-4-4-11-2,0,0-1-4-3,1,7-2-1,0-4-4,1,1,3-1,4,4,6-4,6,0-3,1-2-2,1-3-2-1,5,3-2-4,4,2,0,9,6;1344,343,2-1,1-4-3-2-2-4-6,3-3-1-5-6-3,1,0,4-1,1-4-1,6,4,3,4,3-2,4,1,0,2,3,1;1412,414,3,0-1-7,5-7,1-6-5-10-5-3,0-10-4-9,3-5-4-2-1-3-6-2,0,3,3,3-3,1-1-6-4,2-4-7-1,1,1,3-2,1-5-5-11,0,2,2-3,0-1-1-1,4-3-4,4-4-6-1-4-6-2-1-2,1-4,4,0,3,3,3-8,2-6-3-12-2-5,0-2-5-4,3-8-1,1,4,4,0,15,11,11,0,12,2,1-2,6,1,2,2,0,3,6,6,1,7,5,1-4-4,3-3,11,4,11,9,4,8,3,7-1,3-3,0,3,4,0,4,3,1,1,4,2,0,1-4,4,1,1,3-4-1,0,2,1,2';
+const D2=Math.PI/180,$=id=>document.getElementById(id);
+const vec=(lat,lon)=>[Math.cos(lat*D2)*Math.cos(lon*D2),Math.cos(lat*D2)*Math.sin(lon*D2),Math.sin(lat*D2)];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/* id, English, Japanese, lat, lon, zone, label side */
+const C=[['tokyo','Tokyo','東京',35.7,139.7,'Asia/Tokyo',1],['kyoto','Kyoto','京都',35,135.8,'Asia/Tokyo',-1],['dc','Washington, DC','ワシントンDC',38.9,-77,'America/New_York',-1],['ny','New York','ニューヨーク',40.7,-74,'America/New_York',1],['la','Los Angeles','ロサンゼルス',34,-118.2,'America/Los_Angeles',-1],['chi','Chicago','シカゴ',41.9,-87.6,'America/Chicago',-1],['hnl','Honolulu','ホノルル',21.3,-157.9,'Pacific/Honolulu',1],['sao','São Paulo','サンパウロ',-23.5,-46.6,'America/Sao_Paulo',-1],['lon','London','ロンドン',51.5,-.1,'Europe/London',-1],['par','Paris','パリ',48.9,2.4,'Europe/Paris',1],['cai','Cairo','カイロ',30,31.2,'Africa/Cairo',-1],['mos','Moscow','モスクワ',55.8,37.6,'Europe/Moscow',1],['dxb','Dubai','ドバイ',25.2,55.3,'Asia/Dubai',1],['del','New Delhi','ニューデリー',28.6,77.2,'Asia/Kolkata',1],['bei','Beijing','北京',39.9,116.4,'Asia/Shanghai',-1],['syd','Sydney','シドニー',-33.9,151.2,'Australia/Sydney',1]]
+ .map(c=>({id:c[0],en:c[1],ja:c[2],lat:c[3],lon:c[4],tz:c[5],side:c[6],v:vec(c[3],c[4])}));
+const by=id=>C.find(c=>c.id===id),nm=c=>L(c.en,c.ja);
+const fm={};
+const fmt=(tz,o)=>{const k=lang+tz+JSON.stringify(o);return fm[k]||(fm[k]=new Intl.DateTimeFormat(lang==='ja'?'ja-JP':'en-US',{timeZone:tz,...o}))};
+const clock=(tz,t)=>{const p=fmt(tz,lang==='ja'?{hour:'numeric',minute:'2-digit',hourCycle:'h23'}:{hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(t),g=k=>(p.find(x=>x.type===k)||{value:''}).value;return[g('hour')+':'+g('minute'),g('dayPeriod').toLowerCase()]};
+const clockS=(tz,t)=>clock(tz,t).join('\u00a0').trim();
+const zoneOff=(tz,t)=>{const p={};(fm['z'+tz]||(fm['z'+tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}))).formatToParts(t).forEach(x=>p[x.type]=+x.value);return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-t)/6e4)};
+
+/* where is this device? Japan shows the city Brett and Adam are in that day */
+const inJapan=()=>by(tIdx>=4&&tIdx<=6?'kyoto':'tokyo');
+const guess=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){}
+ if(z==='Asia/Tokyo'||z==='Japan')return inJapan();
+ const hit=C.find(c=>c.tz===z);if(hit)return hit;
+ const o=-new Date().getTimezoneOffset(),same=C.filter(c=>zoneOff(c.tz,Date.now())===o),a=z.split('/')[0];
+ return same.find(c=>c.tz.split('/')[0]===a)||same[0]||by('dc')};
+let A=guess(),B=A.tz==='Asia/Tokyo'?by('dc'):inJapan();
+
+/* sun and moon */
+const eq=(lam,bet,d)=>{const e=23.439*D2,s=Math.sin,c=Math.cos,ra=Math.atan2(s(lam)*c(e)-Math.tan(bet)*s(e),c(lam)),dec=Math.asin(s(bet)*c(e)+c(bet)*s(e)*s(lam));return vec(dec/D2,ra/D2-(18.697374558+24.06570982441908*d)*15)};
+const dj=t=>(t-946728e6)/864e5;
+const sun=t=>{const d=dj(t),g=(357.529+.98560028*d)*D2;return eq((280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*D2,0,d)};
+const moon=t=>{const d=dj(t);return eq((218.316+13.176396*d+6.289*Math.sin((134.963+13.064993*d)*D2))*D2,5.128*Math.sin((93.272+13.22935*d)*D2)*D2,d)};
+const alt=(c,t)=>Math.asin(dot(c.v,sun(t)))/D2;
+const UP=-.83;
+const sky=(c,t)=>{const a=alt(c,t);if(a>UP)return'day';if(a>-6)return alt(c,t+3e5)>a?'dawn':'dusk';return'night'};
+const nextTurn=(c,t)=>{const up=alt(c,t)>UP;for(let m=5;m<=1500;m+=5)if(alt(c,t+m*6e4)>UP!==up){for(let k=m-4;k<=m;k++)if(alt(c,t+k*6e4)>UP!==up)return t+k*6e4}return null};
+
+const ic={day:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',night:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>',dawn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 3v6M9 6l3-3 3 3M4 11l1.5 1.5M20 11l-1.5 1.5"/></svg>',dusk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M7 18a5 5 0 0 1 10 0M12 3v6M9 6l3 3 3-3M4 11l1.5 1.5M20 11l-1.5 1.5"/></svg>'};
+const skyName=()=>({day:L('Day','昼'),night:L('Night','夜'),dawn:L('Dawn','夜明け'),dusk:L('Dusk','夕暮れ')});
+const span=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return L([h?h+' hr':'',r||!h?r+' min':''].filter(Boolean).join(' '),(h?h+'時間':'')+(r||!h?r+'分':''))};
+
+const sec=$('time'),cards=[...sec.querySelectorAll('.tz-c')],selA=$('tzA'),selB=$('tzB'),bl=sec.querySelectorAll('.bl'),bd=sec.querySelectorAll('.bd'),cur=sec.querySelector('.tz-cur'),rng=$('tzR'),track2=$('tzTrack'),views=[...$('tzView').children];
+let off=0,playing=0,view='b';
+const now=()=>Math.floor(Date.now()/6e4)*6e4,T0=()=>now()+off*6e4;
+
+/* words and clocks */
+const drawText=()=>{const t=T0();
+ [A,B].forEach((c,i)=>{const e=cards[i],[h,p]=clock(c.tz,t),s=sky(c,t);
+  e.querySelector('.time').innerHTML=h+(p?`<small>${p}</small>`:'');
+  e.querySelector('.date').textContent=fmt(c.tz,{weekday:'short',month:'short',day:'numeric'}).format(t);
+  e.querySelector('.sky').innerHTML=ic[s]+skyName()[s]});
+ const n=nm(B),s=sky(B,t),nx=nextTurn(B,t),diff=(zoneOff(B.tz,t)-zoneOff(A.tz,t));
+ const head={day:L(`It's daytime in ${n}.`,`${n}は昼です。`),night:L(`It's night in ${n}.`,`${n}は夜です。`),dawn:L(`The sky is getting light in ${n}.`,`${n}は夜が明けるところです。`),dusk:L(`It's getting dark in ${n}.`,`${n}は暗くなるところです。`)}[s];
+ const turn=nx?(s==='day'?L(` The sun sets at ${clockS(B.tz,nx)}, in ${span((nx-t)/6e4)}.`,`日の入りは${clockS(B.tz,nx)}(あと${span((nx-t)/6e4)})。`):L(` The sun comes up at ${clockS(B.tz,nx)}, in ${span((nx-t)/6e4)}.`,`日の出は${clockS(B.tz,nx)}(あと${span((nx-t)/6e4)})。`)):'';
+ const d=Math.abs(diff),hrs=d%60?span(d):L(d/60+(d===60?' hour':' hours'),d/60+'時間');
+ const rel=!diff?L(` Same time as ${nm(A)}.`,`${nm(A)}と同じ時刻です。`):L(` It's ${hrs} ${diff>0?'ahead of':'behind'} ${nm(A)}.`,`${nm(A)}より${hrs}${diff>0?'進んでいます':'遅れています'}。`);
+ $('tzSay').textContent=head+turn+rel;
+ $('tzWhen').textContent=off?L(`In ${span(off)}`,`${span(off)}後`):L('Right now','今');
+ $('tzNow').disabled=!off&&!playing;
+ $('tzPlay').innerHTML=playing?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg>${L('Pause','停止')}`:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>${L('Play a day','1日を再生')}`;
+ rng.value=off;rng.setAttribute('aria-valuetext',`${$('tzWhen').textContent}: ${nm(A)} ${clockS(A.tz,t)}, ${n} ${clockS(B.tz,t)}`);
+ cur.style.left=off/14.4+'%'};
+/* the two 24-hour bands, starting now */
+const drawBands=()=>{const t0=now();[A,B].forEach((c,i)=>{const st=[];
+ for(let m=0;m<=1440;m+=20){const k=Math.max(0,Math.min(1,(alt(c,t0+m*6e4)+9)/11));st.push(`rgba(${Math.round(24+231*k)},${Math.round(10+245*k)},${Math.round(16+239*k)},${(.62+.33*k).toFixed(2)}) ${(m/14.4).toFixed(1)}%`)}
+ const z=zoneOff(c.tz,t0),loc=(((t0/6e4+z)%1440)+1440)%1440;
+ const mark=(at,cl,svg,tx)=>{const x=((at-loc+1440)%1440)/14.4;return x<13||x>87?'':`<span class="${cl}" style="left:${x}%">${svg}${tx}</span>`};
+ bl[i].textContent=nm(c);bd[i].style.background=`linear-gradient(90deg,${st.join(',')})`;
+ bd[i].innerHTML=mark(720,'n',ic.day,L('noon','正午'))+mark(0,'m',ic.night,L('midnight','真夜中'))})};
+const drawPick=()=>{for(const[s,c]of[[selA,A],[selB,B]]){s.innerHTML=C.map(x=>`<option value="${x.id}">${nm(x)}</option>`).join('');s.value=c.id}
+ views[0].textContent=nm(A);views[2].textContent=nm(B);drawView()};
+const drawView=()=>views.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+const heroT=$('heroTime'),drawHero=()=>{const t=now(),j=clockS('Asia/Tokyo',t),d=clockS('America/New_York',t);heroT.textContent=L(`Japan ${j} · DC ${d}`,`日本 ${j}・ワシントンDC ${d}`)};
+
+/* globe */
+const cv=$('tzGlobe'),g=cv.getContext('2d');
+const rings=LAND.split(';').map(s=>{const n=s.match(/-?\d+/g).map(Number),ll=[],p=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=n[i];y+=n[i+1];ll.push([x/10,y/10]);p.push(vec(y/10,x/10))}ll.push(ll[0]);p.push(p[0]);return{ll,p}});
+const grat=[];for(let lo=-180;lo<180;lo+=30){const a=[];for(let la=-80;la<=80;la+=5)a.push(vec(la,lo));grat.push(a)}for(let la=-60;la<=60;la+=30){const a=[];for(let lo=-180;lo<=180;lo+=5)a.push(vec(la,lo));grat.push(a)}
+const stars=[];for(let i=0,s=7;i<120;i++){s=(s*16807)%2147483647;const u=s/2147483647;s=(s*16807)%2147483647;stars.push([vec(Math.asin(2*u-1)/D2,s/2147483647*360),.7+(i%4)*.4])}
+let cam=[0,0],W=0,R=0,E,N,U,spots=[];
+const aim=v=>{if(v==='a')return[A.lat,A.lon];if(v==='b')return[B.lat,B.lon];
+ const m=A.v.map((x,i)=>x+B.v[i]),l=Math.hypot(...m);if(l<.05)return[0,(A.lon+B.lon)/2];return[Math.asin(m[2]/l)/D2,Math.atan2(m[1],m[0])/D2]};
+const inside=(ll,la,lo)=>{let k=ll.length>100&&ll.some(q=>q[1]<-80)?1:0;/* that ring holds the south pole */for(let i=1;i<ll.length;i++){const w=x=>((x-lo+540)%360+360)%360-180,a=w(ll[i-1][0]),b=w(ll[i][0]);if((a<0)!==(b<0)&&Math.abs(a-b)<180&&ll[i-1][1]+(ll[i][1]-ll[i-1][1])*a/(a-b)<la)k^=1}return k};
+const pr=v=>[dot(v,E),-dot(v,N),dot(v,U)];
+const line=(ps,cx)=>{let on=0;for(const v of ps){const q=pr(v);if(q[2]>0){on?g.lineTo(cx+q[0]*R,cx+q[1]*R):g.moveTo(cx+q[0]*R,cx+q[1]*R);on=1}else on=0}};
+/* the part of the disc within a cap around direction a (cos of its size = k) */
+const cap=(a,k,cx)=>{const q=pr(a),s=Math.hypot(q[0],q[1]),c=q[2],th=Math.atan2(q[1],q[0]),r=Math.sqrt(1-k*k);
+ const pt=(x,y)=>[cx+R*(x*Math.cos(th)-y*Math.sin(th)),cx+R*(x*Math.sin(th)+y*Math.cos(th))];
+ if(s<=k){if(c<0)return false;for(let i=0;i<=72;i++){const f=i*5*D2;g.lineTo(...pt(s*k+c*r*Math.cos(f),r*Math.sin(f)))}return true}
+ const f0=Math.acos(Math.max(-1,Math.min(1,c*k/(s*r)))),t0=Math.acos(k/s);
+ for(let i=0;i<=60;i++){const f=f0+(2*Math.PI-2*f0)*i/60;g.lineTo(...pt(s*k+c*r*Math.cos(f),r*Math.sin(f)))}
+ for(let i=0;i<=60;i++){const f=-t0+2*t0*i/60;g.lineTo(...pt(Math.cos(f),Math.sin(f)))}return true};
+const draw=()=>{if(!W)return;const t=T0(),cx=W/2,sm=W<220,la=cam[0]*D2,lo=cam[1]*D2;R=W*.355;
+ U=vec(cam[0],cam[1]);E=[-Math.sin(lo),Math.cos(lo),0];N=[-Math.sin(la)*Math.cos(lo),-Math.sin(la)*Math.sin(lo),Math.cos(la)];
+ const sn=sun(t),an=sn.map(x=>-x),mo=moon(t),css=getComputedStyle(root);
+ const dpr=cv.width/W;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,W);g.lineCap=g.lineJoin='round';
+ /* stars turn with the globe */
+ g.fillStyle='#fff';for(const[v,r]of stars){const q=pr(v);if(q[2]>-.05)continue;const x=cx+q[0]*W*.72,y=cx+q[1]*W*.72;if(Math.hypot(x-cx,y-cx)<R*1.06)continue;g.globalAlpha=.55;g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1;
+ /* sun and moon ride around the globe, and pass behind it */
+ const orb=(v,front,f)=>{const q=pr(v);if((q[2]>0)!==front)return;let x=q[0]*1.3,y=q[1]*1.3,r=Math.hypot(x,y)||.01;if(front&&r<1.19){x*=1.19/r;y*=1.19/r}g.save();g.translate(cx+x*R,cx+y*R);f(R*.085);g.restore()};
+ const fSun=s=>{g.strokeStyle=g.fillStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(0,0,s,0,7);g.fill();for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(s*1.35,0);g.lineTo(s*(i%2?1.65:1.95),0);g.stroke()}};
+ const fMoon=s=>{s*=.8;g.strokeStyle='#fff';g.lineWidth=1.5;g.fillStyle=css.getPropertyValue('--red');g.beginPath();g.arc(0,0,s,0,7);g.fill();g.stroke();for(const[a,b,r]of[[-.35,-.3,.22],[.35,.1,.28],[-.2,.45,.15]]){g.beginPath();g.arc(a*s,b*s,r*s,0,7);g.stroke()}};
+ orb(mo,false,fMoon);orb(sn,false,fSun);
+ /* ball */
+ g.fillStyle=css.getPropertyValue('--red');g.beginPath();g.arc(cx,cx,R,0,7);g.fill();g.fillStyle='rgba(255,255,255,.17)';g.fill();
+ g.save();g.beginPath();g.arc(cx,cx,R,0,7);g.clip();
+ g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1;g.setLineDash([1,5]);g.beginPath();grat.forEach(l=>line(l,cx));g.stroke();g.setLineDash([]);
+ /* land */
+ g.fillStyle='rgba(255,255,255,.3)';
+ for(const o of rings){let vis=0,hid=0;const q=o.p.map(v=>{const a=pr(v);a[2]>0?vis++:hid++;return a});if(!vis)continue;g.beginPath();
+  let pa=null;/* hidden coast follows the rim */for(const a of q){if(a[2]>0){g.lineTo(cx+a[0]*R,cx+a[1]*R);pa=null;continue}const th=Math.atan2(a[1],a[0]);if(pa!==null){const dt=((th-pa+3*Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,k=Math.ceil(Math.abs(dt)/.1);for(let i=1;i<k;i++)g.lineTo(cx+Math.cos(pa+dt*i/k)*R,cx+Math.sin(pa+dt*i/k)*R)}g.lineTo(cx+Math.cos(th)*R,cx+Math.sin(th)*R);pa=th}g.closePath();
+  if(hid&&inside(o.ll,-cam[0],cam[1]+180)){g.moveTo(cx+R,cx);g.arc(cx,cx,R,0,7)}g.fill('evenodd')}
+ g.strokeStyle='#fff';g.lineWidth=sm?1:1.5;g.beginPath();rings.forEach(o=>line(o.p,cx));g.stroke();
+ /* night falls in steps: sunset, then three stages of twilight */
+ g.fillStyle='rgba(16,6,18,.24)';for(const a of[.8,6,12,18]){g.beginPath();if(cap(an,Math.sin(a*D2),cx))g.fill('evenodd')}
+ g.restore();
+ /* sunset line, dashed like the train route */
+ {const w=Math.abs(sn[2])<.9?[0,0,1]:[1,0,0],p1=[sn[1]*w[2]-sn[2]*w[1],sn[2]*w[0]-sn[0]*w[2],sn[0]*w[1]-sn[1]*w[0]],l=Math.hypot(...p1),u=p1.map(x=>x/l),v=[sn[1]*u[2]-sn[2]*u[1],sn[2]*u[0]-sn[0]*u[2],sn[0]*u[1]-sn[1]*u[0]],a=[];for(let i=0;i<=120;i++){const f=i*3*D2;a.push(u.map((x,j)=>x*Math.cos(f)+v[j]*Math.sin(f)))}
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.setLineDash([1,7]);g.beginPath();line(a,cx);g.stroke();g.setLineDash([])}
+ g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(cx,cx,R,0,7);g.stroke();
+ /* the hop between the two cities, lifted off the surface */
+ {const w=Math.acos(Math.max(-1,Math.min(1,dot(A.v,B.v))));if(w>.12&&w<3.1){const n=60;g.beginPath();let on=0;for(let i=0;i<=n;i++){const f=i/n,k1=Math.sin((1-f)*w)/Math.sin(w),k2=Math.sin(f*w)/Math.sin(w),h=1+.16*Math.min(1,w)*Math.sin(Math.PI*f),q=pr(A.v.map((x,j)=>(x*k1+B.v[j]*k2)*h));if(q[2]>0||Math.hypot(q[0],q[1])>1){on?g.lineTo(cx+q[0]*R,cx+q[1]*R):g.moveTo(cx+q[0]*R,cx+q[1]*R);on=1}else on=0}
+  g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.lineWidth=4;g.setLineDash([1,10]);g.stroke();g.setLineDash([])}}
+ orb(mo,true,fMoon);orb(sn,true,fSun);
+ /* cities */
+ spots=[];const boxes=[],ds=sm?.6:1;const list=[B,A,...C.filter(c=>c!==A&&c!==B)];
+ const vis=list.map(c=>({c,q:pr(c.v)})).filter(o=>o.q[2]>.08).map(o=>({...o,x:cx+o.q[0]*R,y:cx+o.q[1]*R,main:o.c===A||o.c===B}));
+ for(const o of vis){const r=(o.main?9:3.5)*ds;boxes.push([o.x-r,o.y-r,o.x+r,o.y+r]);spots.push(o)}
+ for(const o of[...vis].reverse()){const lit=alt(o.c,t)<=UP;
+  if(o.main){g.fillStyle='#fff';g.beginPath();g.arc(o.x,o.y,9*ds,0,7);g.fill();g.fillStyle=css.getPropertyValue(o.c.id==='kyoto'||o.c===A?'--kyo':'--tok');g.beginPath();g.arc(o.x,o.y,4*ds,0,7);g.fill()}
+  else{if(lit){g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.arc(o.x,o.y,7*ds,0,7);g.fill()}g.fillStyle='#fff';g.beginPath();g.arc(o.x,o.y,3*ds,0,7);g.fill()}}
+ for(const o of vis){if(sm&&!o.main)continue;const fs=o.main?(sm?12:17):13;g.font=`${o.main?900:700} ${fs}px "Zen Kaku Gothic New",system-ui,sans-serif`;const s=nm(o.c),w=g.measureText(s).width,gap=o.main?13*ds:7;
+  for(const sd of o.main?[o.c.side,-o.c.side,2,3]:[o.c.side,-o.c.side]){const x=sd>1?Math.max(3,Math.min(W-w-3,o.x-w/2)):sd>0?o.x+gap:o.x-gap-w,ly=sd===2?o.y+fs*1.25:sd===3?o.y-fs*1.2:o.y,b=[x-1,ly-fs*.62,x+w+1,ly+fs*.5];if(b[0]<2||b[2]>W-2||boxes.some((k,i)=>vis[i]!==o&&b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1]))continue;boxes.push(b);
+   g.textBaseline='middle';g.lineWidth=3.5;g.strokeStyle='rgba(30,10,16,.6)';g.strokeText(s,x,ly);g.fillStyle='#fff';g.fillText(s,x,ly);break}}
+};
+let fr=0;const paint=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;draw()})};
+const size=()=>{const w=cv.clientWidth;if(!w)return;W=w;const d=Math.min(devicePixelRatio||1,2.5);cv.width=cv.height=Math.round(w*d);draw()};
+let spin=0;
+const turnTo=(to,ms=1300)=>{cancelAnimationFrame(spin);const f=[...cam],dl=((to[1]-f[1]+540)%360+360)%360-180;
+ if(still.matches||!ms){cam=[to[0],to[1]];paint();return}
+ const t0=performance.now(),st=n=>{const p=Math.max(0,Math.min(1,(n-t0)/ms)),e=p<.5?4*p*p*p:1-((-2*p+2)**3)/2;cam=[f[0]+(to[0]-f[0])*e,f[1]+dl*e];draw();if(p<1)spin=requestAnimationFrame(st)};spin=requestAnimationFrame(st)};
+const look=(v,ms)=>{view=v;drawView();turnTo(aim(v),ms)};
+const all=()=>{drawPick();drawBands();drawText();drawHero();paint()};
+const setOff=m=>{off=Math.max(0,Math.min(1440,Math.round(m)));drawText();paint()};
+const stop=()=>{cancelAnimationFrame(playing);playing=0;drawText()};
+$('tzPlay').addEventListener('click',()=>{if(playing){stop();return}let s=off>=1435?0:off,p=performance.now();const st=n=>{s+=Math.min(100,Math.max(0,n-p))*.09;p=n;if(s>=1440){playing=0;setOff(0);return}playing=requestAnimationFrame(st);setOff(s)};playing=requestAnimationFrame(st);drawText()});
+$('tzNow').addEventListener('click',()=>{stop();setOff(0)});
+rng.addEventListener('input',()=>{const v=+rng.value;stop();setOff(v)});
+const drag=e=>{const r=track2.getBoundingClientRect();setOff(Math.round((e.clientX-r.left)/r.width*144)*10)};
+track2.addEventListener('pointerdown',e=>{stop();try{track2.setPointerCapture(e.pointerId)}catch(_){}drag(e)});
+track2.addEventListener('pointermove',e=>{if(track2.hasPointerCapture(e.pointerId))drag(e)});
+selA.addEventListener('change',()=>{A=by(selA.value);all();look('a')});
+selB.addEventListener('change',()=>{B=by(selB.value);all();look('b')});
+$('tzSwap').addEventListener('click',()=>{[A,B]=[B,A];all();look('b')});
+$('tzView').addEventListener('click',e=>{const b=e.target.closest('button');if(b)look(b.dataset.v)});
+/* drag to spin, tap a city to compare */
+let dn=null;
+cv.addEventListener('pointerdown',e=>{cancelAnimationFrame(spin);dn={x:e.clientX,y:e.clientY,cam:[...cam],mv:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(!dn.mv&&Math.hypot(dx,dy)<6)return;dn.mv=1;if(view){view='';drawView()}cam=[Math.max(-85,Math.min(85,dn.cam[0]+(dy/R)/D2)),dn.cam[1]-(dx/R)/D2];paint()});
+cv.addEventListener('pointerup',e=>{if(dn&&!dn.mv){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=spots.map(o=>[Math.hypot(o.x-x,o.y-y),o.c]).sort((a,b)=>a[0]-b[0])[0];if(h&&h[0]<24&&h[1]!==A&&h[1]!==B){B=h[1];all();look('b')}else if(!spin||!view)paint()}dn=null});
+cv.addEventListener('pointercancel',()=>{dn=null});
+/* start over here, then swing round to there the first time it scrolls into view */
+cam=aim('a');all();
+new ResizeObserver(size).observe(cv);
+const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();look('b',2200)}},{threshold:.45});io.observe(cv);
+let lm=now();setInterval(()=>{if(now()===lm)return;lm=now();drawBands();drawText();drawHero();paint()},2000);
+document.querySelectorAll('[data-lang-btn]').forEach(b=>b.addEventListener('click',all));
+palList.addEventListener('click',paint);
+if(document.fonts)document.fonts.ready.then(paint);
+document.querySelector('.tbtn').addEventListener('click',e=>{e.preventDefault();goTo(sec)});
+};
+tzStart();
 }
 </script>
 </body>
