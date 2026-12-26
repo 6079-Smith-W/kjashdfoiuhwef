@@ -55,7 +55,7 @@ async function savedBase(f, fits) {
 async function base(f) {
   const ix = await load('base') || [], old = ix.find(e => dist(e, f) < 9000 && Date.now() - e.t < 2592e6);
   if (old) { const d = await savedBase(f); if (d) return d; }
-  const r = await fetch(wikidataURL(f, 20), { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const r = await fetch(wikidataURL(f, 15), { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(), id = 'base-' + Date.now(); await save(id, j);
   await save('base', [{ id, lat: f.lat, lon: f.lon, t: Date.now() }, ...ix.filter(e => dist(e, f) > 9000)].slice(0, 5));
   return parseWikidata(j);

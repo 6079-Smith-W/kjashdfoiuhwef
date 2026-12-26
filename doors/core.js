@@ -305,19 +305,18 @@ export function wikiSide(json, stop, svc) {
 }
 
 /* ---------- dependable base for Japan: station order from Wikidata (CC0) ---------- */
-export const wikidataURL = (p, km) => 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(`SELECT ?s ?c ?ja ?en ?adj ?line ?lja ?len (GROUP_CONCAT(DISTINCT ?on;separator=" ") AS ?ons) WHERE{
+export const wikidataURL = (p, km) => 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(`SELECT ?s ?c ?ja ?en ?adj ?line ?lja ?len ?on WHERE{
 SERVICE wikibase:around{?s wdt:P625 ?c. bd:serviceParam wikibase:center "Point(${p.lon.toFixed(2)} ${p.lat.toFixed(2)})"^^geo:wktLiteral. bd:serviceParam wikibase:radius "${km}".}
 ?s p:P197 ?st. ?st ps:P197 ?adj. OPTIONAL{?s wdt:P81 ?on.}
-OPTIONAL{?st pq:P81 ?line.} OPTIONAL{?line rdfs:label ?lja. FILTER(LANG(?lja)="ja")} OPTIONAL{?line rdfs:label ?len. FILTER(LANG(?len)="en")}
-OPTIONAL{?s rdfs:label ?ja. FILTER(LANG(?ja)="ja")} OPTIONAL{?s rdfs:label ?en. FILTER(LANG(?en)="en")}}
-GROUP BY ?s ?c ?ja ?en ?adj ?line ?lja ?len`);
+OPTIONAL{?st pq:P81 ?line. OPTIONAL{?line rdfs:label ?lja. FILTER(LANG(?lja)="ja")} OPTIONAL{?line rdfs:label ?len. FILTER(LANG(?len)="en")}}
+OPTIONAL{?s rdfs:label ?ja. FILTER(LANG(?ja)="ja")} OPTIONAL{?s rdfs:label ?en. FILTER(LANG(?en)="en")}}`);
 
 export function parseWikidata(json) {
   const q = u => u.split('/').pop(), st = {}, label = {}, raw = [];
   for (const b of json.results.bindings) {
     const id = q(b.s.value), m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value); if (!m) continue;
-    const on = (b.ons?.value || '').split(' ').filter(Boolean).map(q);
-    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').trim(), way: -1, on };
+    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').trim(), way: -1, on: [] };
+    if (b.on && !st[id].on.includes(q(b.on.value))) st[id].on.push(q(b.on.value));
     if (!st[id].name) st[id].name = st[id].ja;
     const line = b.line ? q(b.line.value) : null;
     if (line) label[line] = { ja: b.lja?.value || '', en: b.len?.value || b.lja?.value || '' };
