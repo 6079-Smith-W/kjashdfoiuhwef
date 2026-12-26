@@ -159,7 +159,7 @@ async function show(c, mine) {
     if (!c.svc.basic) {
       const quick = c.svc.stops.slice(c.next, c.next + 2).map(() => ({ side: null }));
       await fillSides(c, quick); if (mine !== run) return true;
-      showStops(c, null, quick.map(r => r.side ? r : { side: null, wait: true }));
+      if (!same || quick.every(r => r.side)) showStops(c, null, quick.map(r => r.side ? r : { side: null, wait: true }));
     }
   }
   if (hit && Date.now() - old.t < 6048e5) return true;
