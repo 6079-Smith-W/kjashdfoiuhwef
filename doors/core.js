@@ -283,7 +283,7 @@ export function wikiSide(json, stop, svc) {
   const base = stop.ja.replace(/駅$/, '');
   const page = (json.query?.pages || []).find(p => p.title.replace(/\s*\(.*$/, '') === base + '駅');
   const text = page?.revisions?.[0]?.slots?.main?.content; if (!text) return null;
-  const boxes = text.split(/\{\{\s*駅情報/).slice(1).map(b => b.split(/\n\}\}/)[0]);
+  const boxes = text.split(/\{\{\s*駅情報/).slice(1).map(b => b.split(/\n'''|\n==/)[0]);
   const entries = [];                                  // {lines:[..], layout}
   for (const b of boxes) {
     const get = k => [...b.matchAll(new RegExp(`^\\s*\\|\\s*${k}\\d*\\s*=(.*)$`, 'gm'))].map(m => m[1].replace(/<!--.*?-->/g, ''));
@@ -315,7 +315,7 @@ export function parseWikidata(json) {
   const q = u => u.split('/').pop(), st = {}, label = {}, raw = [];
   for (const b of json.results.bindings) {
     const id = q(b.s.value), m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value); if (!m) continue;
-    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').trim(), way: -1, on: [] };
+    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').replace(/^(JR (East|West|Central|Kyushu)|Tokyu Railways and Tokyo Metro|Tokyo Metro|Toei Subway|Toei|Osaka Metro|Kyoto Municipal Subway) (?=\S)/, '').trim(), way: -1, on: [] };
     if (b.on && !st[id].on.includes(q(b.on.value))) st[id].on.push(q(b.on.value));
     if (!st[id].name) st[id].name = st[id].ja;
     const line = b.line ? q(b.line.value) : null;
@@ -350,6 +350,7 @@ export function parseWikidata(json) {
       const seen = new Set();
       for (const p of paths.flatMap(p => [p, [...p].reverse()])) {
         const k = p.join(); if (p.length < 2 || seen.has(k)) continue; seen.add(k);
+        if (p.length >= 80) continue;
         const stops = p.map(i => st[i]), loop = p[0] === p.at(-1);
         const len = nm.en && nm.en !== nm.ja ? nm.en : nm.ja || 'Local train';
         services.push({ id: 'w' + l + p[0] + p.at(-1) + (loop ? p[1] : p.length), route: 'train', basic: true, name: len, fullName: len, ja: nm.ja, ref: '', colour: '', to: loop ? stops[1].name : stops.at(-1).name, loop, ways: [], platforms: [], stops, ordered: false });
