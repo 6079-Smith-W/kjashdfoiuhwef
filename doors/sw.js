@@ -1,5 +1,5 @@
 // App shell: network first so updates arrive, saved copy when there is no signal.
-const SHELL = 'doors-shell-v9', FILES = ['./', 'app.js', 'core.js', 'manifest.webmanifest', 'icon-192.png'];
+const SHELL = 'doors-shell-v10', FILES = ['./', 'app.js', 'core.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('doors-shell') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -152,7 +152,16 @@ async function show(c, mine) {
     // quietly fetch layouts for the stops after these, ready for tunnels
     c.svc.stops.slice(c.next + 2, c.next + 8).forEach((_, i) => fillSides({ svc: c.svc, next: c.next + 2 + i }, [doorSide(c.svc, c.next + 2 + i, sd)]));
   };
-  if (hit) await draw(old.json); else showStops(c, null);
+  if (hit) await draw(old.json);
+  else {                                                          // published layouts answer first, the platform map refines
+    const same = [...document.querySelectorAll('.stop h2')].map(h => h.textContent).join() === c.svc.stops.slice(c.next, c.next + 2).map(s => s.name).join();
+    if (!same) showStops(c, null);
+    if (!c.svc.basic) {
+      const quick = c.svc.stops.slice(c.next, c.next + 2).map(() => ({ side: null }));
+      await fillSides(c, quick); if (mine !== run) return true;
+      showStops(c, null, quick.map(r => r.side ? r : { side: null, wait: true }));
+    }
+  }
   if (hit && Date.now() - old.t < 6048e5) return true;
   if (c.svc.basic) {
     const sides = c.svc.stops.slice(c.next, c.next + 2).map(() => ({ side: null }));
