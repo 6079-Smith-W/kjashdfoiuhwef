@@ -303,7 +303,8 @@ export function wikiSide(json, stop, svc) {
   const mine = tokens(svc.ja);
   const same = (a, b) => a === b || a.endsWith(b) && b.length > 2 || b.endsWith(a) && a.length > 2;
   let hit = entries.filter(e => e.lines.some(l => mine.some(m => same(l, m))));
-  if (!hit.length && count === 1 && entries.length === 1) hit = entries;
+  // Through services are named after another railway, so accept a lone subway station
+  if (!hit.length && !svc.basic && /地下鉄|メトロ/.test(svc.ja) && count === 1 && entries.length === 1 && entries[0].lines.some(l => /地下鉄|メトロ/.test(l))) hit = entries;
   const L = new Set(hit.map(e => e.layout)); if (L.size !== 1) return null;
   return { '1/2': 'right', '2/2': 'left' }[[...L][0]] || null;
 }
@@ -311,7 +312,7 @@ export function wikiSide(json, stop, svc) {
 /* ---------- dependable base for Japan: station order from Wikidata (CC0) ---------- */
 export const wikidataURL = (p, km) => 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(`SELECT ?s ?c ?ja ?en ?adj ?line ?lja ?len ?on WHERE{
 SERVICE wikibase:around{?s wdt:P625 ?c. bd:serviceParam wikibase:center "Point(${p.lon.toFixed(2)} ${p.lat.toFixed(2)})"^^geo:wktLiteral. bd:serviceParam wikibase:radius "${km}".}
-?s p:P197 ?st. ?st ps:P197 ?adj. OPTIONAL{?s wdt:P81 ?on.}
+?s p:P197 ?st. ?st ps:P197 ?adj. OPTIONAL{?s wdt:P81 ?on.} FILTER NOT EXISTS{?s wdt:P576 ?x1} FILTER NOT EXISTS{?s wdt:P3999 ?x2}
 OPTIONAL{?st pq:P81 ?line. OPTIONAL{?line rdfs:label ?lja. FILTER(LANG(?lja)="ja")} OPTIONAL{?line rdfs:label ?len. FILTER(LANG(?len)="en")}}
 OPTIONAL{?s rdfs:label ?ja. FILTER(LANG(?ja)="ja")} OPTIONAL{?s rdfs:label ?en. FILTER(LANG(?en)="en")}}`);
 
@@ -335,6 +336,9 @@ export function parseWikidata(json) {
     if (!l) { if (known.has([a, b].sort().join())) continue; const both = st[a].on.filter(x => st[b].on.includes(x)); l = both.length === 1 ? both[0] : both.length ? both.sort()[0] : null; }
     if (l) add(l, a, b);
   }
+  // Old links that skip a newer station in between
+  for (const g of Object.values(lines)) for (const a in g) for (const b of [...g[a]]) for (const c of g[a])
+    if (c !== b && g[c].has(b) && dist(st[a], st[c]) + dist(st[c], st[b]) < 1.25 * dist(st[a], st[b])) { g[a].delete(b); g[b].delete(a); break; }
   const services = [];
   for (const [l, g] of Object.entries(lines)) {
     const nm = label[l] || { ja: '', en: '' }; if (/構想|貨物|中央新幹線|計画/.test(nm.ja)) continue;
