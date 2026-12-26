@@ -281,25 +281,29 @@ const layoutOf = s => { const m = [...s.replace(/[（(]計[^）)]*[）)]/g, '').
 
 export function wikiSide(json, stop, svc) {
   const base = stop.ja.replace(/駅$/, '');
-  const page = (json.query?.pages || []).find(p => p.title.replace(/\s*\(.*$/, '') === base + '駅');
-  const text = page?.revisions?.[0]?.slots?.main?.content; if (!text) return null;
-  const boxes = text.split(/\{\{\s*駅情報/).slice(1).map(b => b.split(/\n'''|\n==/)[0]);
-  const entries = [];                                  // {lines:[..], layout}
-  for (const b of boxes) {
-    const get = k => [...b.matchAll(new RegExp(`^\\s*\\|\\s*${k}\\d*\\s*=(.*)$`, 'gm'))].map(m => m[1].replace(/<!--.*?-->/g, ''));
-    const lines = get('所属路線').flatMap(l => tokens(l.replace(/\{\{[Rr]efnest.*|\{\{[Ee]fn.*/, '')));
-    for (const h of get('ホーム')) {
-      const parts = [...h.matchAll(/(\d+面\d+線)\s*[（(]([^）)]*線[^）)]*)[）)]/g)].filter(m => !/計/.test(m[2]));
-      if (parts.length) parts.forEach(m => entries.push({ lines: tokens(m[2]), layout: layoutOf(m[1])[0] }));
-      else { const l = new Set(layoutOf(h)); if (l.size === 1) entries.push({ lines, layout: [...l][0] }); }
+  const pages = (json.query?.pages || []).filter(p => p.title.replace(/\s*\(.*$/, '') === base + '駅');
+  const entries = []; let count = 0;                   // {lines:[..], layout}
+  for (const page of pages) {
+    const text = page.revisions?.[0]?.slots?.main?.content || '';
+    // Tracks stacked on two levels, or a later extra platform, break the keep-left rule
+    const odd = (text.match(/[^。\n]*ホーム[^。\n]*/g) || []).some(l => /上下\s*[2２二]\s*(層|段)|[2２二]\s*(層|段)(構造|式|の)|1面2線[）)]?であった/.test(l));
+    const boxes = text.split(/\{\{\s*駅情報/).slice(1).map(b => b.split(/\n'''|\n==/)[0]);
+    count += boxes.length;
+    for (const b of boxes) {
+      const get = k => [...b.matchAll(new RegExp(`^\\s*\\|\\s*${k}\\d*\\s*=(.*)$`, 'gm'))].map(m => m[1].replace(/<!--.*?-->/g, ''));
+      const lines = get('所属路線').flatMap(l => tokens(l.replace(/\{\{[Rr]efnest.*|\{\{[Ee]fn.*/, '')));
+      for (const h of get('ホーム')) {
+        const parts = [...h.matchAll(/(\d+面\d+線)\s*[（(]([^）)]*線[^）)]*)[）)]/g)].filter(m => !/計/.test(m[2]));
+        if (parts.length) parts.forEach(m => entries.push({ lines: tokens(m[2]), layout: odd ? 'odd' : layoutOf(m[1])[0] }));
+        else { const l = new Set(layoutOf(h)); if (l.size === 1) entries.push({ lines, layout: odd ? 'odd' : [...l][0] }); }
+      }
     }
   }
-  // Tracks stacked on two levels break the keep-left rule
-  if (!entries.length || /上下\s*[2２二]\s*(層|段)|[2２二]\s*(層|段)(構造|式|の)/.test(text)) return null;
+  if (!entries.length) return null;
   const mine = tokens(svc.ja);
   const same = (a, b) => a === b || a.endsWith(b) && b.length > 2 || b.endsWith(a) && a.length > 2;
   let hit = entries.filter(e => e.lines.some(l => mine.some(m => same(l, m))));
-  if (!hit.length && boxes.length === 1 && entries.length === 1) hit = entries;
+  if (!hit.length && count === 1 && entries.length === 1) hit = entries;
   const L = new Set(hit.map(e => e.layout)); if (L.size !== 1) return null;
   return { '1/2': 'right', '2/2': 'left' }[[...L][0]] || null;
 }
@@ -315,7 +319,7 @@ export function parseWikidata(json) {
   const q = u => u.split('/').pop(), st = {}, label = {}, raw = [];
   for (const b of json.results.bindings) {
     const id = q(b.s.value), m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value); if (!m) continue;
-    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').replace(/^(JR (East|West|Central|Kyushu)|Tokyu Railways and Tokyo Metro|Tokyo Metro|Toei Subway|Toei|Osaka Metro|Kyoto Municipal Subway) (?=\S)/, '').trim(), way: -1, on: [] };
+    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, '').replace(/^.+?(地下鉄|メトロ|旅客鉄道|JR[東西]日本|電鉄|急行|鉄道)\s*(?=.)|^JR[東西]日本\s*/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').replace(/^(JR (East|West|Central|Kyushu)|Tokyu Railways and Tokyo Metro|Tokyo Metro|Toei Subway|Toei|Osaka Metro|Kyoto Municipal Subway) (?=\S)/, '').trim(), way: -1, on: [] };
     if (b.on && !st[id].on.includes(q(b.on.value))) st[id].on.push(q(b.on.value));
     if (!st[id].name) st[id].name = st[id].ja;
     const line = b.line ? q(b.line.value) : null;

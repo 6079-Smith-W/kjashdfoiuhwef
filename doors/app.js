@@ -65,7 +65,7 @@ async function base(f) {
 async function fillSides(c, sides) {
   await Promise.all(sides.map(async (r, i) => {
     const s = c.svc.stops[c.next + i]; if (r.side && r.sure || r.side === 'both' || !s.ja || !inJapan(s)) return;
-    const key = `layout-${c.svc.id}-${s.id}`; let v = (await load(key))?.v;
+    const key = `layout2-${c.svc.id}-${s.id}`; let v = (await load(key))?.v;
     if (v === undefined) { try { const res = await fetch(wikiURL(s), { signal: AbortSignal.timeout(10000) }); v = wikiSide(await res.json(), s, c.svc); save(key, { v }); } catch { return; } }
     if (v && (!r.side || r.side !== v)) sides[i] = { side: v, sure: false, layout: true, terminus: r.terminus }; 
     else if (v) sides[i] = { ...r, sure: !r.terminus };
