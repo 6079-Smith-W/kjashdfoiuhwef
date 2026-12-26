@@ -71,7 +71,7 @@ export function parseLines(json) {
     let up = 0; for (let i = 1; i < seq.length; i++) if (seq[i].way >= seq[i - 1].way) up++;
     const t = r.tags || {};
     services.push({
-      id: r.id, route: t.route, name: cleanService(en(t)), fullName: en(t), ref: t.ref || '', colour: t.colour || '',
+      id: r.id, route: t.route, name: cleanService(en(t)), fullName: en(t), ja: (t['name:ja'] || t.name || '') + ' ' + (t.name || ''), ref: t.ref || '', colour: t.colour || '',
       to: stops.at(-1).name || t['to:en'] || t.to || '', loop: stops[0].id === stops.at(-1).id || t.roundtrip === 'yes',
       ways, platforms, stops, ordered: seq.length > 1 && up >= (seq.length - 1) * .85 && seq.length >= stops.length * .85
     });
@@ -250,14 +250,14 @@ export function doorSide(svc, idx, sd) {
   const mine = nearPl.filter(p => svc.platforms.includes(p.id));
   const sameLayer = nearPl.filter(p => myLayer === null || p.layer === null || p.layer === myLayer);
   let m = null, src = '';
-  for (const [name, set] of [['member', mine], ['layer', sameLayer], ['any', nearPl]]) {
+  for (const [name, set] of [['member', mine], ['layer', sameLayer]]) {
     if (!set.length) continue; m = measure(set); src = name; if (m.l + m.r >= 3) break;
   }
-  if (!m || m.l + m.r < 3) return none('platform');
+  if (!m || Math.max(m.l, m.r) < 4 || Math.min(m.dl, m.dr) > 10) return none('platform');
   const lo = Math.min(m.l, m.r), hi = Math.max(m.l, m.r);
   const terminus = idx === svc.stops.length - 1 && !svc.loop;
   const side = lo >= 3 && lo > hi * .35 ? 'both' : m.l > m.r ? 'left' : 'right';
-  return { side, sure: sure && !terminus && src !== 'any' && side !== 'both' && (side === 'left' ? m.dl : m.dr) < 9, terminus, src, m };
+  return { side, sure: sure && !terminus && side !== 'both' && (side === 'left' ? m.dl : m.dr) < 9, terminus, src, m };
 }
 
 export function stopName(stop, sd) {
@@ -265,4 +265,39 @@ export function stopName(stop, sd) {
   let b = null, bd = 400;
   for (const n of sd?.names || []) { const d = dist(n, stop); if (n.tags?.name && d < bd) { bd = d; b = n; } }
   return b ? { name: en(b.tags), ja: b.tags.name } : { name: 'Unnamed stop', ja: '' };
+}
+
+/* ---------- fallback: platform layout from Japanese Wikipedia ----------
+   Trains keep left in Japan, so on a plain two-track line:
+   1面2線 (one island, two tracks) = right-hand doors; 2面2線 (two side platforms) = left-hand doors. */
+export const inJapan = p => p.lat > 24 && p.lat < 46 && p.lon > 122.9 && p.lon < 146 && !(p.lat > 33.8 && p.lon < 129.0);
+export const wikiURL = stop => 'https://ja.wikipedia.org/w/api.php?' + new URLSearchParams({
+  action: 'query', generator: 'search', gsrsearch: `intitle:"${stop.ja.replace(/駅$/, '')}駅" nearcoord:1km,${stop.lat},${stop.lon}`,
+  gsrlimit: 4, prop: 'revisions', rvprop: 'content', rvslots: 'main', format: 'json', formatversion: 2, origin: '*' });
+
+const tokens = s => (s || '').normalize('NFKC').match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+?(本線|支線|新幹線|線)/gu) || [];
+const layoutOf = s => { const m = [...s.replace(/[（(]計[^）)]*[）)]/g, '').matchAll(/(\d+)面(\d+)線/g)].map(x => x[1] + '/' + x[2]); return m; };
+
+export function wikiSide(json, stop, svc) {
+  const base = stop.ja.replace(/駅$/, '');
+  const page = (json.query?.pages || []).find(p => p.title.replace(/\s*\(.*$/, '') === base + '駅');
+  const text = page?.revisions?.[0]?.slots?.main?.content; if (!text) return null;
+  const boxes = text.split(/\{\{\s*駅情報/).slice(1).map(b => b.split(/\n\}\}/)[0]);
+  const entries = [];                                  // {lines:[..], layout}
+  for (const b of boxes) {
+    const get = k => [...b.matchAll(new RegExp(`^\\s*\\|\\s*${k}\\d*\\s*=(.*)$`, 'gm'))].map(m => m[1].replace(/<!--.*?-->/g, ''));
+    const lines = get('所属路線').flatMap(l => tokens(l.replace(/\{\{[Rr]efnest.*|\{\{[Ee]fn.*/, '')));
+    for (const h of get('ホーム')) {
+      const parts = [...h.matchAll(/(\d+面\d+線)\s*[（(]([^）)]*線[^）)]*)[）)]/g)].filter(m => !/計/.test(m[2]));
+      if (parts.length) parts.forEach(m => entries.push({ lines: tokens(m[2]), layout: layoutOf(m[1])[0] }));
+      else { const l = new Set(layoutOf(h)); if (l.size === 1) entries.push({ lines, layout: [...l][0] }); }
+    }
+  }
+  if (!entries.length) return null;
+  const mine = tokens(svc.ja);
+  const same = (a, b) => a === b || a.endsWith(b) && b.length > 2 || b.endsWith(a) && a.length > 2;
+  let hit = entries.filter(e => e.lines.some(l => mine.some(m => same(l, m))));
+  if (!hit.length && boxes.length === 1 && entries.length === 1) hit = entries;
+  const L = new Set(hit.map(e => e.layout)); if (L.size !== 1) return null;
+  return { '1/2': 'right', '2/2': 'left' }[[...L][0]] || null;
 }

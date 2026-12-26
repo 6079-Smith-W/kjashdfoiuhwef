@@ -1,6 +1,6 @@
-import { linesQuery, stopsQuery, parseLines, parseStops, candidates, doorSide, stopName, dist, bearing } from './core.js';
+import { linesQuery, stopsQuery, parseLines, parseStops, candidates, doorSide, stopName, dist, bearing, inJapan, wikiURL, wikiSide } from './core.js';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const STORE = 'doors-data';
 let run = 0, fix = null, list = [], data = null;
 
@@ -10,18 +10,52 @@ const load = async k => { try { return await (await (await caches.open(STORE)).m
 const chosen = { get() { try { const c = JSON.parse(localStorage.getItem('doors-train')); return c && Date.now() - c.t < 54e5 ? c : null; } catch { return null; } },
   set(s) { try { localStorage.setItem('doors-train', JSON.stringify({ id: s.id, k: s.name + '|' + s.to, t: Date.now() })); } catch {} } };
 
-async function overpass(q) {
-  let err;
-  for (const url of SERVERS) {
-    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
-    try {
-      const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: ac.signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json(); if (/error|timed out/i.test(j.remark || '')) throw new Error(j.remark);
-      return j;
-    } catch (e) { err = e; } finally { clearTimeout(t); }
+// Ask the main server, and bring in the mirrors if it is slow or refuses. First good answer wins.
+function overpass(q) {
+  const ac = new AbortController(), body = () => new URLSearchParams({ data: q });
+  return new Promise((ok, no) => {
+    let started = 0, failed = 0, done = false; const timers = [];
+    const stop = () => { done = true; timers.forEach(clearTimeout); ac.abort(); };
+    timers.push(setTimeout(() => { if (!done) { stop(); no(new Error('timeout')); } }, 40000));
+    const next = () => {
+      if (done || started >= SERVERS.length) return;
+      const url = SERVERS[started++];
+      timers.push(setTimeout(next, 5000));
+      fetch(url, { method: 'POST', body: body(), signal: ac.signal }).then(async r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json(); if (/error|timed out/i.test(j.remark || '')) throw new Error(j.remark);
+        if (!done) { stop(); ok(j); }
+      }).catch(e => { if (done) return; if (++failed >= SERVERS.length) { stop(); no(e); } else next(); });
+    };
+    next();
+  });
+}
+
+/* Saved line maps for the last few places, newest first */
+async function saveLines(j, f) {
+  const ix = (await load('index') || []).filter(e => dist(e, f) > 700), id = 'lines-' + Date.now();
+  await save(id, j); ix.unshift({ id, lat: f.lat, lon: f.lon });
+  try { const c = await caches.open(STORE); for (const e of ix.splice(8)) await c.delete('./_' + e.id); } catch {}
+  await save('index', ix);
+}
+async function savedLines(f) {
+  for (const e of await load('index') || []) {
+    const j = await load(e.id); if (!j) continue;
+    const d = parseLines(j); if (candidates(d, f, f.heading, f.speed < 3).length) return d;
   }
-  throw err;
+  return null;
+}
+
+/* Where the map has no platforms, use the station's published layout */
+async function fillSides(c, sides) {
+  await Promise.all(sides.map(async (r, i) => {
+    const s = c.svc.stops[c.next + i]; if (r.side && r.sure || r.side === 'both' || !s.ja || !inJapan(s)) return;
+    const key = `layout-${c.svc.id}-${s.id}`; let v = (await load(key))?.v;
+    if (v === undefined) { try { const res = await fetch(wikiURL(s), { signal: AbortSignal.timeout(10000) }); v = wikiSide(await res.json(), s, c.svc); save(key, { v }); } catch { return; } }
+    if (v && (!r.side || r.side !== v)) sides[i] = { side: v, sure: false, layout: true, terminus: r.terminus }; 
+    else if (v) sides[i] = { ...r, sure: !r.terminus };
+  }));
+  return sides;
 }
 
 /* ---------- location and heading ---------- */
@@ -58,11 +92,11 @@ const say = t => $('#status').textContent = t;
 function message(...lines) { $('#msg').hidden = !lines.length; $('#msg').replaceChildren(...lines.map(l => el('p', '', l))); }
 const arrow = '<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M15 2 28 24H2z" fill="currentColor"/></svg>';
 
-function showStops(c, sd) {
+function showStops(c, sd, sides) {
   const box = $('#stops'); box.replaceChildren();
   $('#train').hidden = false; $('#train b').textContent = c.svc.name; $('#train span').textContent = c.svc.to ? 'Toward ' + c.svc.to : '';
   c.svc.stops.slice(c.next, c.next + 2).forEach((s, i) => {
-    const nm = stopName(s, sd), r = sd ? doorSide(c.svc, c.next + i, sd) : { side: null, wait: true };
+    const nm = stopName(s, sd), r = sides ? sides[i] : { side: null, wait: true };
     const L = r.side === 'left' || r.side === 'both', Rr = r.side === 'right' || r.side === 'both';
     const card = el('article', 'stop' + (i ? ' two' : ''));
     card.append(el('h2', '', nm.name), el('p', 'sub', [i ? 'Then' : 'Next stop', nm.ja !== nm.name ? nm.ja : ''].filter(Boolean).join(' · ')));
@@ -71,6 +105,8 @@ function showStops(c, sd) {
     const note = r.wait ? 'Checking the platform…' : r.side === null ? 'No platform is mapped here, so the side is unknown.'
       : r.side === 'both' ? 'Platforms on both sides. Watch for the announcement.'
       : r.terminus ? 'Usual side. This is the last stop, where trains often use different platforms.'
+      
+      : r.layout ? 'Based on the station’s platform layout.'
       : !r.sure ? 'Probably this side, but the map is less clear here.' : '';
     if (note) card.append(el('p', 'note', note));
     box.append(card);
@@ -93,13 +129,21 @@ async function show(c, mine) {
   const key = 'stops-' + c.svc.id, two = c.svc.stops.slice(c.next, c.next + 2).map(s => s.id);
   const old = await load(key), hit = old && two.every(i => old.ids.includes(i));
   if (mine !== run) return;
-  showStops(c, hit ? parseStops(old.json) : null);
+  const draw = async json => {
+    const sd = parseStops(json), sides = c.svc.stops.slice(c.next, c.next + 2).map((_, i) => doorSide(c.svc, c.next + i, sd));
+    for (const s of c.svc.stops.slice(c.next, c.next + 2)) if (!s.name) { const n = stopName(s, sd); if (n.name !== 'Unnamed stop') { s.name = n.name; s.ja = n.ja; } }
+    showStops(c, sd, sides.map(r => r.side ? r : { side: null, wait: true }));
+    await fillSides(c, sides); if (mine === run) showStops(c, sd, sides);
+    // quietly fetch layouts for the stops after these, ready for tunnels
+    c.svc.stops.slice(c.next + 2, c.next + 8).forEach((_, i) => fillSides({ svc: c.svc, next: c.next + 2 + i }, [doorSide(c.svc, c.next + 2 + i, sd)]));
+  };
+  if (hit) await draw(old.json); else showStops(c, null);
   if (hit && Date.now() - old.t < 6048e5) return true;
   try {
     const ahead = c.svc.stops.slice(c.next, c.next + 8);          // a few extra, so tunnels are fine
     const json = await overpass(stopsQuery(c.svc, ahead));
     save(key, { ids: ahead.map(s => s.id), t: Date.now(), json });
-    if (mine === run) showStops(c, parseStops(json));
+    if (mine === run) await draw(json);
   } catch {
     if (mine === run && !hit) { document.querySelectorAll('.note').forEach(n => n.textContent = 'Couldn’t load the platform map. Tap “Check again” when you have signal.'); }
   }
@@ -136,20 +180,20 @@ async function check() {
     say('Looking up lines around you…');
     let settled = false;
     const early = setTimeout(async () => {                         // slow signal: answer from saved data meanwhile
-      const old = await load('lines'); if (!old || settled || mine !== run) return;
-      data = parseLines(old); if (await decide(fix, mine) && !settled) say('Showing saved data while the map loads…');
-    }, 2500);
+      const old = await savedLines(fix); if (!old || settled || mine !== run) return;
+      data = old; if (await decide(fix, mine) && !settled) say('Showing saved data while the map loads…');
+    }, 800);
     let how = '';
     try {
       const j = await overpass(linesQuery(fix, Math.min(800, Math.max(90, fix.acc * 1.5))));
       settled = true; clearTimeout(early);
       if (mine !== run) return;
-      data = parseLines(j); if (data.services.length) save('lines', j);
+      data = parseLines(j); if (data.services.length) saveLines(j, fix);
     } catch {
       settled = true; clearTimeout(early);
-      const old = await load('lines'); if (mine !== run) return;
+      const old = await savedLines(fix); if (mine !== run) return;
       if (!old) { $('#stops').replaceChildren(); $('#train').hidden = true; message('Couldn’t reach the map service.', 'Check your signal and tap “Check again”.'); return say(''); }
-      data = parseLines(old); how = ' · saved map data';
+      data = old; how = ' · saved map data';
     }
     const found = await decide(fix, mine);
     if (mine !== run) return;
