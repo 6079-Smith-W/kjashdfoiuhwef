@@ -112,7 +112,8 @@ export function locate(svc, data, pos, heading, slow) {
   const legs = [];
   for (let i = 0; i + 1 < n; i++) {
     const L = dist(S[i], S[i + 1]);
-    legs.push({ i, detour: dist(pos, S[i]) + dist(pos, S[i + 1]) - L, brg: bearing(S[i], S[i + 1]), L });
+    const f = local(pos), a = f(S[i]), b = f(S[i + 1]), t = Math.max(0, Math.min(1, -(a.x * (b.x - a.x) + a.y * (b.y - a.y)) / (L * L || 1)));
+    legs.push({ i, detour: Math.hypot(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y)), brg: bearing(S[i], S[i + 1]), L });
   }
   let next = null, diff = null, off = Infinity;
   // exact: position on the ordered list of ways
@@ -146,7 +147,7 @@ export function locate(svc, data, pos, heading, slow) {
     const ok = legs.filter(l => heading == null || angDiff(l.brg, heading) < 100);
     if (!ok.length) return null;
     const l = ok.reduce((a, b) => a.detour <= b.detour ? a : b);
-    if (!hits.length) { off = l.detour; if (l.detour > Math.max(400, l.L * .25)) return null; }
+    if (!hits.length) { off = l.detour; if (l.detour > Math.max(350, l.L * .2)) return null; }
     next = l.i + 1;
     if (diff === null && heading != null) diff = angDiff(l.brg, heading);
   }
@@ -161,7 +162,7 @@ export function candidates(data, pos, heading, slow) {
   const out = [];
   for (const s of data.services) {
     const c = locate(s, data, pos, heading, slow);
-    if (c && (heading == null || c.diff == null || c.diff < 65)) out.push(c);
+    if (c && (heading == null || c.diff == null || c.diff < (s.basic ? 80 : 65))) out.push(c);
   }
   // Same calling pattern and destination = same choice for the passenger
   const seen = new Map();
@@ -293,11 +294,68 @@ export function wikiSide(json, stop, svc) {
       else { const l = new Set(layoutOf(h)); if (l.size === 1) entries.push({ lines, layout: [...l][0] }); }
     }
   }
-  if (!entries.length) return null;
+  // Tracks stacked on two levels break the keep-left rule
+  if (!entries.length || /上下\s*[2２二]\s*(層|段)|[2２二]\s*(層|段)(構造|式|の)/.test(text)) return null;
   const mine = tokens(svc.ja);
   const same = (a, b) => a === b || a.endsWith(b) && b.length > 2 || b.endsWith(a) && a.length > 2;
   let hit = entries.filter(e => e.lines.some(l => mine.some(m => same(l, m))));
   if (!hit.length && boxes.length === 1 && entries.length === 1) hit = entries;
   const L = new Set(hit.map(e => e.layout)); if (L.size !== 1) return null;
   return { '1/2': 'right', '2/2': 'left' }[[...L][0]] || null;
+}
+
+/* ---------- dependable base for Japan: station order from Wikidata (CC0) ---------- */
+export const wikidataURL = (p, km) => 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(`SELECT ?s ?c ?ja ?en ?adj ?line ?lja ?len (GROUP_CONCAT(DISTINCT ?on;separator=" ") AS ?ons) WHERE{
+SERVICE wikibase:around{?s wdt:P625 ?c. bd:serviceParam wikibase:center "Point(${p.lon.toFixed(2)} ${p.lat.toFixed(2)})"^^geo:wktLiteral. bd:serviceParam wikibase:radius "${km}".}
+?s p:P197 ?st. ?st ps:P197 ?adj. OPTIONAL{?s wdt:P81 ?on.}
+OPTIONAL{?st pq:P81 ?line.} OPTIONAL{?line rdfs:label ?lja. FILTER(LANG(?lja)="ja")} OPTIONAL{?line rdfs:label ?len. FILTER(LANG(?len)="en")}
+OPTIONAL{?s rdfs:label ?ja. FILTER(LANG(?ja)="ja")} OPTIONAL{?s rdfs:label ?en. FILTER(LANG(?en)="en")}}
+GROUP BY ?s ?c ?ja ?en ?adj ?line ?lja ?len`);
+
+export function parseWikidata(json) {
+  const q = u => u.split('/').pop(), st = {}, label = {}, raw = [];
+  for (const b of json.results.bindings) {
+    const id = q(b.s.value), m = /Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.c.value); if (!m) continue;
+    const on = (b.ons?.value || '').split(' ').filter(Boolean).map(q);
+    st[id] ||= { id, lon: +m[1], lat: +m[2], ja: (b.ja?.value || '').replace(/\s*[（(].*$/, '').replace(/駅$/, ''), name: (b.en?.value || '').replace(/ (Station|station)\b.*$/, '').trim(), way: -1, on };
+    if (!st[id].name) st[id].name = st[id].ja;
+    const line = b.line ? q(b.line.value) : null;
+    if (line) label[line] = { ja: b.lja?.value || '', en: b.len?.value || b.lja?.value || '' };
+    raw.push([id, q(b.adj.value), line]);
+  }
+  const lines = {};                                     // line -> station -> Set(neighbours)
+  const add = (l, a, b) => { const g = lines[l] ||= {}; (g[a] ||= new Set()).add(b); (g[b] ||= new Set()).add(a); };
+  const known = new Set(raw.filter(r => r[2]).map(r => [r[0], r[1]].sort().join()));
+  for (const [a, b, l0] of raw) {
+    if (!st[a] || !st[b] || a === b || dist(st[a], st[b]) > 60000) continue;
+    let l = l0;
+    if (!l) { if (known.has([a, b].sort().join())) continue; const both = st[a].on.filter(x => st[b].on.includes(x)); l = both.length === 1 ? both[0] : both.length ? both.sort()[0] : null; }
+    if (l) add(l, a, b);
+  }
+  const services = [];
+  for (const [l, g] of Object.entries(lines)) {
+    const nm = label[l] || { ja: '', en: '' }; if (/構想|貨物|中央新幹線|計画/.test(nm.ja)) continue;
+    const left = new Set(Object.keys(g));
+    while (left.size) {
+      const comp = [], stack = [left.values().next().value]; left.delete(stack[0]);
+      while (stack.length) { const x = stack.pop(); comp.push(x); for (const y of g[x]) if (left.delete(y)) stack.push(y); }
+      const ends = comp.filter(x => g[x].size === 1), paths = [];
+      const walk = (path, used) => {                    // trails that end when there is no unused edge left
+        if (paths.length > 12) return; const x = path.at(-1);
+        const nx = [...g[x]].filter(y => !used.has([x, y].sort().join()) && y !== path.at(-2));
+        if (!nx.length || path.length > 1 && path.indexOf(x) < path.length - 1) return void paths.push(path);
+        for (const y of nx) walk([...path, y], new Set(used).add([x, y].sort().join()));
+      };
+      if (ends.length) ends.slice(0, 6).forEach(e => walk([e], new Set()));
+      else { const [a, b] = [comp[0], [...g[comp[0]]]]; b.slice(0, 2).forEach(y => { const p = [a, y]; while (p.at(-1) !== a && p.length < 80) { const n = [...g[p.at(-1)]].find(z => z !== p.at(-2)); if (!n) break; p.push(n); } paths.push(p); }); }
+      const seen = new Set();
+      for (const p of paths.flatMap(p => [p, [...p].reverse()])) {
+        const k = p.join(); if (p.length < 2 || seen.has(k)) continue; seen.add(k);
+        const stops = p.map(i => st[i]), loop = p[0] === p.at(-1);
+        const len = nm.en && nm.en !== nm.ja ? nm.en : nm.ja || 'Local train';
+        services.push({ id: 'w' + l + p[0] + p.at(-1) + (loop ? p[1] : p.length), route: 'train', basic: true, name: len, fullName: len, ja: nm.ja, ref: '', colour: '', to: loop ? stops[1].name : stops.at(-1).name, loop, ways: [], platforms: [], stops, ordered: false });
+      }
+    }
+  }
+  return { services, near: {}, skel: {}, basic: true };
 }

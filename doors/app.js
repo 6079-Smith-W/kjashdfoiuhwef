@@ -1,8 +1,8 @@
-import { linesQuery, stopsQuery, parseLines, parseStops, candidates, doorSide, stopName, dist, bearing, inJapan, wikiURL, wikiSide } from './core.js';
+import { linesQuery, stopsQuery, parseLines, parseStops, candidates, doorSide, stopName, dist, bearing, inJapan, wikiURL, wikiSide, wikidataURL, parseWikidata } from './core.js';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const SERVERS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const STORE = 'doors-data';
-let run = 0, fix = null, list = [], data = null;
+let run = 0, touched = -1, fix = null, list = [], data = null;
 
 /* ---------- saved data ---------- */
 const save = async (k, v) => { try { await (await caches.open(STORE)).put('./_' + k, new Response(JSON.stringify(v))); } catch {} };
@@ -16,7 +16,7 @@ function overpass(q) {
   return new Promise((ok, no) => {
     let started = 0, failed = 0, done = false; const timers = [];
     const stop = () => { done = true; timers.forEach(clearTimeout); ac.abort(); };
-    timers.push(setTimeout(() => { if (!done) { stop(); no(new Error('timeout')); } }, 40000));
+    timers.push(setTimeout(() => { if (!done) { stop(); no(new Error('timeout')); } }, 22000));
     const next = () => {
       if (done || started >= SERVERS.length) return;
       const url = SERVERS[started++];
@@ -39,11 +39,26 @@ async function saveLines(j, f) {
   await save('index', ix);
 }
 async function savedLines(f) {
+  const fits = d => candidates(d, f, f.heading, f.speed < 3).length;
   for (const e of await load('index') || []) {
     const j = await load(e.id); if (!j) continue;
-    const d = parseLines(j); if (candidates(d, f, f.heading, f.speed < 3).length) return d;
+    const d = parseLines(j); if (fits(d)) return d;
   }
+  return savedBase(f, fits);
+}
+
+/* Station order for the wider area: small, quick, kept on the phone for a month */
+async function savedBase(f, fits) {
+  for (const e of await load('base') || []) if (dist(e, f) < 15000) { const j = await load(e.id); if (j) { const d = parseWikidata(j); if (!fits || fits(d)) return d; } }
   return null;
+}
+async function base(f) {
+  const ix = await load('base') || [], old = ix.find(e => dist(e, f) < 9000 && Date.now() - e.t < 2592e6);
+  if (old) { const d = await savedBase(f); if (d) return d; }
+  const r = await fetch(wikidataURL(f, 20), { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(), id = 'base-' + Date.now(); await save(id, j);
+  await save('base', [{ id, lat: f.lat, lon: f.lon, t: Date.now() }, ...ix.filter(e => dist(e, f) > 9000)].slice(0, 5));
+  return parseWikidata(j);
 }
 
 /* Where the map has no platforms, use the station's published layout */
@@ -102,7 +117,7 @@ function showStops(c, sd, sides) {
     card.append(el('h2', '', nm.name), el('p', 'sub', [i ? 'Then' : 'Next stop', nm.ja !== nm.name ? nm.ja : ''].filter(Boolean).join(' · ')));
     const l = el('div', 'edge l' + (L ? ' on' : ''), L ? 'LEFT' : ''), car = el('div', 'car' + (L ? ' l' : '') + (Rr ? ' r' : '')), rr = el('div', 'edge r' + (Rr ? ' on' : ''), Rr ? 'RIGHT' : '');
     const inner = el('div'); inner.innerHTML = arrow; inner.append(el('span', '', 'Front')); car.append(inner); card.append(l, car, rr);
-    const note = r.wait ? 'Checking the platform…' : r.side === null ? 'No platform is mapped here, so the side is unknown.'
+    const note = r.wait ? 'Checking the platform…' : r.side === null ? 'Side not known for this stop.'
       : r.side === 'both' ? 'Platforms on both sides. Watch for the announcement.'
       : r.terminus ? 'Usual side. This is the last stop, where trains often use different platforms.'
       
@@ -119,7 +134,7 @@ function showPick(title) {
   for (const c of list) {
     const b = el('button'); b.append(el('b', '', c.svc.name + (c.svc.to ? ' to ' + c.svc.to : '')),
       el('span', '', 'Next: ' + c.svc.stops.slice(c.next, c.next + 2).map(s => s.name || 'unnamed stop').join(', ')));
-    b.onclick = () => { chosen.set(c.svc); p.hidden = true; scrollTo(0, 0); show(c, run); };
+    b.onclick = () => { touched = run; chosen.set(c.svc); p.hidden = true; scrollTo(0, 0); show(c, run); };
     p.append(b);
   }
 }
@@ -139,13 +154,22 @@ async function show(c, mine) {
   };
   if (hit) await draw(old.json); else showStops(c, null);
   if (hit && Date.now() - old.t < 6048e5) return true;
+  if (c.svc.basic) {
+    const sides = c.svc.stops.slice(c.next, c.next + 2).map(() => ({ side: null }));
+    await fillSides(c, sides); if (mine === run) showStops(c, null, sides);
+    fillSides({ svc: c.svc, next: c.next + 2 }, c.svc.stops.slice(c.next + 2, c.next + 8).map(() => ({ side: null })));
+    return true;
+  }
   try {
     const ahead = c.svc.stops.slice(c.next, c.next + 8);          // a few extra, so tunnels are fine
     const json = await overpass(stopsQuery(c.svc, ahead));
     save(key, { ids: ahead.map(s => s.id), t: Date.now(), json });
     if (mine === run) await draw(json);
   } catch {
-    if (mine === run && !hit) { document.querySelectorAll('.note').forEach(n => n.textContent = 'Couldn’t load the platform map. Tap “Check again” when you have signal.'); }
+    if (mine === run && !hit) {
+      const sides = c.svc.stops.slice(c.next, c.next + 2).map(() => ({ side: null }));
+      await fillSides(c, sides); if (mine === run) showStops(c, null, sides);
+    }
   }
   return true;
 }
@@ -178,34 +202,33 @@ async function check() {
     }
     if (mine !== run) return;
     say('Looking up lines around you…');
-    let settled = false;
-    const early = setTimeout(async () => {                         // slow signal: answer from saved data meanwhile
-      const old = await savedLines(fix); if (!old || settled || mine !== run) return;
-      data = old; if (await decide(fix, mine) && !settled) say('Showing saved data while the map loads…');
-    }, 800);
-    let how = '';
-    try {
-      const j = await overpass(linesQuery(fix, Math.min(800, Math.max(90, fix.acc * 1.5))));
-      settled = true; clearTimeout(early);
-      if (mine !== run) return;
-      data = parseLines(j); if (data.services.length) saveLines(j, fix);
-    } catch {
-      settled = true; clearTimeout(early);
-      const old = await savedLines(fix); if (mine !== run) return;
-      if (!old) { $('#stops').replaceChildren(); $('#train').hidden = true; message('Couldn’t reach the map service.', 'Check your signal and tap “Check again”.'); return say(''); }
-      data = old; how = ' · saved map data';
-    }
-    const found = await decide(fix, mine);
+    let level = 0, ended = false;                                  // 1 saved, 2 base network, 3 full map
+    const use = async (d, n) => {
+      if (!d || mine !== run || n <= level || touched === mine) return;
+      const before = data; data = d;
+      if (await decide(fix, mine)) level = Math.max(level, n); else data = before;
+    };
+    const full = overpass(linesQuery(fix, Math.min(800, Math.max(90, fix.acc * 1.5)))).then(j => { const d = parseLines(j); if (d.services.length) saveLines(j, fix); return d; }).catch(() => null);
+    const net = inJapan(fix) ? base(fix).catch(() => null) : Promise.resolve(null);
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const early = wait(700).then(() => ended ? null : savedLines(fix)).then(d => ended ? null : use(d, 1));
+    const middle = Promise.all([net, Promise.race([wait(3500), full])]).then(([d]) => use(d, 2));
+    const f3 = await full; ended = true;
+    await Promise.all([early, middle]); await use(f3, 3);
     if (mine !== run) return;
-    if (!found) {
+    if (!level && touched !== mine) await use(await savedLines(fix), 1);
+    if (mine !== run) return;
+    const how = level === 2 ? ' · all-stops trains only' : level === 1 ? ' · saved map data' : '';
+    if (!level && touched !== mine) {
       $('#stops').replaceChildren(); $('#train').hidden = true;
+      if (!f3 && !(await net)) { message('Couldn’t reach the map services.', 'Check your signal and tap “Check again”.'); return say(''); }
       message('No train line found here.', 'Open this once you’re on the train and moving. If you are, tap “Check again” for a better location fix.');
     }
-    say('Checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + how + ' · Map data © OpenStreetMap');
+    say('Checked ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + how + ' · © OpenStreetMap, Wikidata');
   } finally { if (mine === run) $('#go').disabled = false; }
 }
 
 $('#go').onclick = check;
-$('#train').onclick = () => { if ($('#pick').hidden) { showPick('Which train are you on?'); $('#pick').scrollIntoView({ behavior: 'smooth' }); } else $('#pick').hidden = true; };
+$('#train').onclick = () => { if ($('#pick').hidden) { touched = run; showPick('Which train are you on?'); $('#pick').scrollIntoView({ behavior: 'smooth' }); } else $('#pick').hidden = true; };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 check();
