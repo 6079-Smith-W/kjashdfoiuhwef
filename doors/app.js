@@ -1,6 +1,6 @@
 import { linesQuery, stopsQuery, parseLines, parseStops, candidates, doorSide, stopName, dist, bearing, inJapan, wikiURL, wikiSide } from './core.js';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const SERVERS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const STORE = 'doors-data';
 let run = 0, fix = null, list = [], data = null;
 
@@ -10,7 +10,7 @@ const load = async k => { try { return await (await (await caches.open(STORE)).m
 const chosen = { get() { try { const c = JSON.parse(localStorage.getItem('doors-train')); return c && Date.now() - c.t < 54e5 ? c : null; } catch { return null; } },
   set(s) { try { localStorage.setItem('doors-train', JSON.stringify({ id: s.id, k: s.name + '|' + s.to, t: Date.now() })); } catch {} } };
 
-// Ask the main server, and bring in the mirrors if it is slow or refuses. First good answer wins.
+// Ask one server, and bring in the others if it is slow or refuses. First good answer wins.
 function overpass(q) {
   const ac = new AbortController(), body = () => new URLSearchParams({ data: q });
   return new Promise((ok, no) => {
