@@ -1,4 +1,5 @@
 import { linesQuery, stopsQuery, parseLines, parseStops, candidates, doorSide, stopName, dist, bearing, inJapan, wikiURL, wikiSide, wikidataURL, parseWikidata } from './core.js';
+import * as G from './guesses.js';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const SERVERS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const STORE = 'doors-data';
@@ -107,26 +108,87 @@ const say = t => $('#status').textContent = t;
 function message(...lines) { $('#msg').hidden = !lines.length; $('#msg').replaceChildren(...lines.map(l => el('p', '', l))); }
 const arrow = '<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M15 2 28 24H2z" fill="currentColor"/></svg>';
 
-function showStops(c, sd, sides) {
+const guessing = { get on() { try { return localStorage.getItem('doors-guess-first') !== 'off'; } catch { return true; } }, set on(v) { try { localStorage.setItem('doors-guess-first', v ? 'on' : 'off'); } catch {} } };
+let view = null, peek = false;                                    // peek: a grown-up's look, never recorded
+function clearStops() { view = null; peek = false; $('#stops').replaceChildren(); $('#train').hidden = true; $('#peek').hidden = true; }
+function setPeek(v) { peek = v; drawStops(); }
+const word = s => s === 'both' ? 'BOTH SIDES' : s.toUpperCase();
+const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+
+function showStops(...v) { view = v; drawStops(); drawScore(); }
+
+function drawStops() {
+  if (!view) return; const [c, sd, sides] = view; let secrets = false;
   const box = $('#stops'); box.replaceChildren();
   $('#train').hidden = false; $('#train b').textContent = c.svc.name; $('#train span').textContent = c.svc.to ? 'Toward ' + c.svc.to : '';
   c.svc.stops.slice(c.next, c.next + 2).forEach((s, i) => {
-    const nm = stopName(s, sd), r = sides ? sides[i] : { side: null, wait: true };
-    const L = r.side === 'left' || r.side === 'both', Rr = r.side === 'right' || r.side === 'both';
+    const nm = stopName(s, sd), r = sides ? sides[i] : { side: null, wait: true }, named = { ...s, name: nm.name, ja: nm.ja };
+    const at = c.next + i, dir = at ? bearing(c.svc.stops[at - 1], s) : bearing(s, c.svc.stops[at + 1]);
+    let g = i ? null : G.find(named, dir);
+    if (g && !r.wait) { G.patch(g.id, { app: r.side, firm: !!(r.side && (r.sure || r.layout) && !r.terminus) }); g = G.find(named, dir); }
+    const secret = guessing.on && !g, hide = secret && !peek, ask = hide && !i; secrets ||= secret;
+    const L = !hide && (r.side === 'left' || r.side === 'both'), Rr = !hide && (r.side === 'right' || r.side === 'both');
     const card = el('article', 'stop' + (i ? ' two' : ''));
     card.append(el('h2', '', nm.name), el('p', 'sub', [i ? 'Then' : 'Next stop', nm.ja !== nm.name ? nm.ja : ''].filter(Boolean).join(' · ')));
-    const l = el('div', 'edge l' + (L ? ' on' : ''), L ? 'LEFT' : ''), car = el('div', 'car' + (L ? ' l' : '') + (Rr ? ' r' : '')), rr = el('div', 'edge r' + (Rr ? ' on' : ''), Rr ? 'RIGHT' : '');
-    const inner = el('div'); inner.innerHTML = arrow; inner.append(el('span', '', 'Front')); car.append(inner); card.append(l, car, rr);
+    const edge = (side, on) => {
+      const k = side[0]; if (!ask) return el('div', 'edge ' + k + (on ? ' on' : ''), on ? word(side) : '');
+      const b = btn('edge pickside ' + k, word(side), () => { if (!G.add(named, dir, c.svc.name, side)) return say('Couldn’t save the guess: this phone’s storage is blocked.'); drawStops(); drawScore(); });
+      b.setAttribute('aria-label', 'Guess ' + side); return b;
+    };
+    const car = el('div', 'car' + (L ? ' l' : '') + (Rr ? ' r' : '')), inner = el('div'); inner.innerHTML = arrow; inner.append(el('span', '', 'Front')); car.append(inner);
+    card.append(edge('left', L), car, edge('right', Rr));
+    if (ask) {
+      card.append(el('p', 'note', 'Which side will the doors open? Tap your guess.')); return box.append(card);
+    }
+    if (hide) { card.append(el('p', 'note', 'Hidden until it’s the next stop.')); return box.append(card); }
+    if (g) card.append(verdict(g, r));
     const note = r.wait ? 'Checking the platform…' : r.side === null ? 'Side not known for this stop.'
       : r.side === 'both' ? 'Platforms on both sides. Watch for the announcement.'
       : r.terminus ? 'Usual side. This is the last stop, where trains often use different platforms.'
-      
       : r.layout ? 'Based on the station’s platform layout.'
       : !r.sure ? 'Probably this side, but the map is less clear here.' : '';
     if (note) card.append(el('p', 'note', note));
     box.append(card);
   });
+  $('#peek').hidden = !secrets; $('#peek').textContent = peek ? 'Hide so he can guess' : 'Show temporarily';
   if (c.next === c.svc.stops.length - 1) box.append(el('p', 'note', 'That’s the end of the line.'));
+}
+
+/* Result of one guess, and a way to record what the doors really did */
+function verdict(g, r) {
+  const d = el('div', 'verdict'), ok = G.correct(g), t = G.truth(g), redo = () => { drawStops(); drawScore(); };
+  const set = v => () => { G.patch(g.id, { actual: v }); redo(); };
+  d.append(el('b', '', ok === null ? 'Guess saved: ' + word(g.guess) : (ok ? '✓ Correct!' : '✗ Not this time.') + ' You guessed ' + word(g.guess) + '.'));
+  if (ok === null) { if (r?.wait) return d; d.append(el('span', '', 'Which side opened?'), openedButtons(set)); }
+  else if (g.actual) { const u = el('span', '', 'You marked: doors opened ' + word(t) + '. '); u.append(btn('link', 'Undo', set(null))); d.append(u); }
+  else d.append(btn('link', 'Doors opened on the other side?', set(t === 'left' ? 'right' : 'left')));
+  return d;
+}
+const openedButtons = set => { const w = el('div', 'opened'); w.append(btn('small', 'Left', set('left')), btn('small', 'Right', set('right'))); return w; };
+
+function drawScore() {
+  const s = G.score(); $('#scorebtn').textContent = s.n ? `Score ${s.pct}% · ${s.hit} of ${s.n}` : 'Score';
+  const sw = $('#mode'); sw.setAttribute('aria-checked', guessing.on);
+  if (!$('#score').open) return;
+  const b = $('#scorebody'); b.replaceChildren();
+  if (s.n) b.append(el('p', 'hero', s.pct + '%'), el('p', 'sub', `${s.hit} correct out of ${s.n}. Pure luck would be about 50%.`));
+  else b.append(el('p', 'sub', 'No scored guesses yet. Guess at the next stop and the score starts here.'));
+  if (s.days.length) {
+    b.append(el('h3', '', 'By day'));
+    for (const d of s.days) {
+      const row = el('div', 'day'), p = Math.round(100 * d.hit / d.n), track = el('div', 'track'), bar = el('div', 'bar'); bar.style.width = p + '%'; track.append(bar);
+      row.append(el('span', '', new Date(d.t).toLocaleDateString([], { month: 'short', day: 'numeric' })), track, el('span', 'val', `${p}% · ${d.hit} of ${d.n}`)); b.append(row);
+    }
+  }
+  const l = G.all(); if (l.length) b.append(el('h3', '', 'All guesses'));
+  for (const g of l) {
+    const row = el('div', 'guess'), ok = G.correct(g), t = G.truth(g), redo = () => { drawStops(); drawScore(); };
+    const info = el('div'); info.append(el('b', '', (ok === null ? '? ' : ok ? '✓ ' : '✗ ') + g.name),
+      el('span', '', `Guessed ${word(g.guess)}` + (t ? `, opened ${word(t)}` : '') + ' · ' + new Date(g.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })));
+    if (ok === null) { info.append(el('span', '', 'Not scored yet. Which side opened?'), openedButtons(v => () => { G.patch(g.id, { actual: v }); redo(); })); }
+    const del = btn('link', 'Delete', () => { if (del.dataset.sure) { G.remove(g.id); redo(); } else { del.dataset.sure = 1; del.textContent = 'Tap to confirm'; } }); del.setAttribute('aria-label', 'Delete guess for ' + g.name);
+    row.append(info, del); b.append(row);
+  }
 }
 
 function showPick(title) {
@@ -191,20 +253,21 @@ async function decide(f, mine) {
   if (kept) { list = [kept, ...list.filter(c => c !== kept)]; await show(kept, mine); return true; }
   const calls = new Set(list.map(c => c.svc.stops.slice(c.next, c.next + 2).map(s => s.name || s.id).join('|')));
   if (f.heading == null && calls.size > 1) {
-    $('#stops').replaceChildren(); $('#train').hidden = true; message();
+    clearStops(); message();
     showPick('Which train are you on?'); return true;
   }
   await show(list[0], mine); return true;
 }
 
 async function check() {
+  if (peek) setPeek(false);
   const mine = ++run; $('#go').disabled = true; $('#pick').hidden = true;
   if (!$('#stops').children.length) message('Finding your train…');
   say('Getting your location…');
   try {
     try { fix = await getFix(mine); }
     catch (e) {
-      $('#stops').replaceChildren(); $('#train').hidden = true;
+      clearStops();
       if (e.code === 1) message('Location is blocked.', 'Allow location for this site in Chrome (tap the icon beside the address, then Permissions), then tap “Check again”.');
       else message('Can’t get a location fix.', 'This is common in tunnels. Try again at the next station or near a window.');
       return say('');
@@ -229,7 +292,7 @@ async function check() {
     if (mine !== run) return;
     const how = level === 2 ? ' · all-stops trains only' : level === 1 ? ' · saved map data' : '';
     if (!level && touched !== mine) {
-      $('#stops').replaceChildren(); $('#train').hidden = true;
+      clearStops();
       if (!f3 && !(await net)) { message('Couldn’t reach the map services.', 'Check your signal and tap “Check again”.'); return say(''); }
       message('No train line found here.', 'Open this once you’re on the train and moving. If you are, tap “Check again” for a better location fix.');
     }
@@ -238,6 +301,13 @@ async function check() {
 }
 
 $('#go').onclick = check;
+$('#scorebtn').onclick = () => { $('#score').showModal(); drawScore(); };
+$('#scoreclose').onclick = () => $('#score').close();
+$('#peek').onclick = () => setPeek(!peek);
+// Forgot to hide? Leaving the app hides it too.
+document.addEventListener('visibilitychange', () => { if (document.hidden && peek) setPeek(false); });
+$('#mode').onclick = () => { peek = false; guessing.on = !guessing.on; drawStops(); drawScore(); };
+drawScore();
 $('#train').onclick = () => { if ($('#pick').hidden) { touched = run; showPick('Which train are you on?'); $('#pick').scrollIntoView({ behavior: 'smooth' }); } else $('#pick').hidden = true; };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 check();
